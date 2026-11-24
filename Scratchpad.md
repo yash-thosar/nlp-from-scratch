@@ -7,6 +7,34 @@ Convert list to string:
 
 ```
 
+Iterate over multiple lists together:
+
+```python
+
+import itertools
+
+num = [1, 2, 3]
+color = ['red', 'white', 'black']
+value = [255, 256]
+
+for a, b, c in zip(num, color, value):
+    print(a, b, c)
+
+
+```
+
+Add 1 at certain indices:
+
+```python 
+
+# Input should be a tuple of two lists, not a list of pairs
+np.add.at(N, (ids[:-1], ids[1:]), 1)
+
+
+```
+
+
+
 # Neovim
 
 Shift between Buffers: 

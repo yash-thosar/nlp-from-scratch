@@ -22,7 +22,7 @@ def build_vocab(text):
         stoi[char] = index
         itos[index] = char
 
-    return stoi, itos, sorted_chars
+    return sorted_chars, stoi, itos
 
 
 def encode(s, stoi):
