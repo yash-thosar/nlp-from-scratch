@@ -34,7 +34,6 @@ np.add.at(N, (ids[:-1], ids[1:]), 1)
 ```
 
 
-
 # Neovim
 
 Shift between Buffers: 
