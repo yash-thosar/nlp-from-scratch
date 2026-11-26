@@ -32,7 +32,14 @@ np.add.at(N, (ids[:-1], ids[1:]), 1)
 
 
 ```
+Random number generator
+It is better to generate random numbers using numpy.random.default_rng
+```python
 
+rng = np.random.default_rng()
+rng.standard_normal()
+
+```
 
 # Neovim
 
