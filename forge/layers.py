@@ -16,9 +16,45 @@ class Linear:
         return (self.x @ self.W) + self.b
 
     def backward(self, dy):
-        self.dW = np.transpose(self.x) @ dy
-        self.db = dy.sum(axis=0)
+        self.dW[...] = np.transpose(self.x) @ dy
+        self.db[...] = dy.sum(axis=0)
         return dy @ np.transpose(self.W)
 
     def params(self):
         return [(self.W, self.dW), (self.b, self.db)]
+
+
+class ReLU:
+    def forward(self, x):
+        self.mask = x > 0
+        return np.where(self.mask, x, 0)
+
+    def backward(self, dout):
+        return dout * self.mask
+
+    def params(self):
+        return []
+
+
+class Tanh:
+    def forward(self, x):
+        self.y = np.tanh(x)
+        return self.y
+
+    def backward(self, dy):
+        return dy * (1 - self.y**2)
+
+    def params(self):
+        return []
+
+
+class Sigmoid:
+    def forward(self, x):
+        self.y = 1 / (1 + np.exp(-x))
+        return self.y
+
+    def backward(self, dy):
+        return dy * self.y * (1 - self.y)
+
+    def params(self):
+        return []
