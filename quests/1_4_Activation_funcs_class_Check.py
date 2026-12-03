@@ -21,7 +21,7 @@ for Layer in [ReLU, Tanh, Sigmoid]:
     dx = layer.backward(R)
 
     # numeric
-    def f():
+    def f(layer=layer, x=x, R=R):
         return (layer.forward(x) * R).sum()
 
     num = numerical_grad(f, x)
