@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Nine Realms of NLP — Quest Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<style>
+:root{
+  --bg:#0c1215; --panel:#1b2a30; --panel2:#24383f; --line:rgba(220,235,240,.14); --line2:rgba(220,235,240,.28);
+  --text:#eef4f5; --dim:#a9bcc1; --faint:#6f858b;
+  --teal:#7fd0dc; --teal2:#a9e6ee; --mist:#3f6670;
+  --gold:#d6b35c; --gold2:#f1d184; --green:#4fb36a; --red:#c8423a; --lav:#b9a8e0;
+  --r:4px;
+}
+*{box-sizing:border-box}
+
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif;
+  background-image:
+   radial-gradient(900px 520px at 70% 10%, rgba(127,208,220,.13), transparent 65%),
+   radial-gradient(800px 600px at 10% 90%, rgba(80,130,140,.16), transparent 65%),
+   radial-gradient(600px 300px at 40% 60%, rgba(160,200,210,.05), transparent 70%),
+   linear-gradient(180deg,#121b1f,#0a0f12);
+  background-attachment:fixed;min-height:100vh}
+a{color:var(--teal2);text-decoration:none;border-bottom:1px solid rgba(169,230,238,.3)}
+a:hover{color:var(--gold2)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+:not(pre)>code{background:rgba(127,208,220,.09);border:1px solid var(--line);padding:.05em .35em;border-radius:3px;color:#d9f3f6}
+pre{background:#0a1114;border:1px solid var(--line);border-left:2px solid var(--teal);padding:14px 18px;border-radius:3px;overflow-x:auto;line-height:1.75;margin:12px 0 16px;font-size:13px}
+pre code{font-size:1em;background:none!important;padding:0!important;color:#dfe9eb}
+h1,h2,h3,.cinzel{font-family:Cinzel,serif;letter-spacing:.12em;font-weight:500}
+.caps{text-transform:uppercase;letter-spacing:.18em}
+
+/* header = game tab bar */
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,rgba(5,8,10,.97),rgba(10,15,18,.92));backdrop-filter:blur(8px);border-bottom:1px solid var(--line2)}
+.hwrap{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-height:58px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;padding:8px 0}
+.sigil{width:30px;height:30px;border:1.5px solid var(--text);transform:rotate(45deg);display:grid;place-items:center;background:rgba(127,208,220,.08);box-shadow:0 0 14px rgba(127,208,220,.25)}
+.sigil span{transform:rotate(-45deg);color:var(--text);font-size:15px}
+.brand h1{font-size:15px;margin:0;line-height:1.1;text-transform:uppercase}
+.brand small{display:block;color:var(--faint);font:500 10px Inter;letter-spacing:.24em;text-transform:uppercase}
+nav{display:flex;align-self:stretch}
+nav button{background:none;border:none;border-left:1px solid var(--line);color:var(--text);font:500 12px Inter;letter-spacing:.12em;text-transform:uppercase;padding:0 12px;cursor:pointer;position:relative;transition:.15s;min-height:58px}
+nav button:last-child{border-right:1px solid var(--line)}
+nav button:hover{background:rgba(255,255,255,.04)}
+nav button.on{background:linear-gradient(180deg,rgba(214,179,92,.0),rgba(214,179,92,.32));color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+nav button.on:after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:var(--gold);transform:translateX(-50%) rotate(45deg)}
+nav kbd{display:none}
+.search{flex:0 1 170px;position:relative}
+.search input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--text);padding:7px 10px 7px 30px;border-radius:3px;font:13px Inter;outline:none}
+.search input:focus{border-color:var(--teal)}
+.search:before{content:"◇";position:absolute;left:11px;top:6px;color:var(--faint)}
+.xpbar{height:2px;background:rgba(255,255,255,.06)}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2));width:0;transition:width .5s;box-shadow:0 0 10px var(--teal)}
+
+main{max-width:1100px;margin:0 auto;padding:22px 16px 90px}
+.view{display:none;animation:fade .2s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* frosted panel base */
+.panel,.waypoint,.realm,.card,.rule{background:linear-gradient(180deg,rgba(63,102,112,.32),rgba(27,42,48,.72));border:1px solid var(--line2);border-radius:var(--r);box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);position:relative}
+
+/* waypoint = HP/stat panel */
+.waypoint{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:0;margin-bottom:18px;overflow:hidden}
+.waypoint>div:first-child{padding:16px 18px}
+.wp-head{background:rgba(238,244,245,.92);color:#162227;font:600 11px Inter;letter-spacing:.24em;text-transform:uppercase;padding:4px 18px;margin:-16px -18px 12px;text-align:right}
+.waypoint .lbl{font:500 11px Inter;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+.waypoint .nq{font:500 19px Cinzel,serif;letter-spacing:.06em;margin:2px 0 10px}
+.waypoint input{width:100%;background:rgba(5,10,12,.5);border:1px solid var(--line);border-radius:3px;color:var(--text);padding:8px 10px;font:13px Inter;outline:none}
+.waypoint input:focus{border-color:var(--gold)}
+.waypoint>div:last-child{padding:16px 20px;border-left:1px solid var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.stats{display:flex;gap:18px;text-align:center}
+.stat b{display:block;font:500 26px Cinzel,serif;color:#fff}
+.stat span{font:500 10px Inter;color:var(--dim);letter-spacing:.2em;text-transform:uppercase}
+.btn{background:rgba(5,10,12,.35);border:1px solid var(--line2);color:var(--text);font:600 11px Inter;letter-spacing:.18em;text-transform:uppercase;padding:8px 13px;border-radius:3px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--gold);color:var(--gold2);background:rgba(214,179,92,.08)}
+.btn.ember{border-color:var(--gold);color:var(--gold2)}
+.btn.ember:hover{background:var(--gold);color:#162227}
+.btn.sm{padding:5px 10px;font-size:10px}
+.btn .glyph{display:inline-block;width:14px;height:14px;border:1.5px solid currentColor;border-radius:50%;vertical-align:-3px;margin-right:6px}
+
+/* realms */
+.realm{margin-bottom:14px;overflow:hidden}
+.realm-h{display:flex;align-items:center;gap:16px;padding:14px 18px;cursor:pointer;user-select:none}
+.realm-h:hover{background:rgba(255,255,255,.025)}
+.rune{width:42px;height:42px;flex:none;display:grid;place-items:center;margin:4px;transform:rotate(45deg);border:1.5px solid var(--text);background:rgba(10,18,22,.55);box-shadow:0 0 0 4px rgba(255,255,255,.03),0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}
+.rune>span{transform:rotate(-45deg);font-size:19px;color:var(--c)}
+.realm-h h2{margin:0;font-size:17px;text-transform:uppercase}
+.realm-h p{margin:0;color:var(--dim);font-size:13px}
+.realm-h .meta{margin-left:auto;text-align:right;min-width:110px}
+.realm-h .meta b{font:500 14px Cinzel,serif;color:#fff}
+.pbar{height:6px;background:rgba(5,10,12,.6);border:1px solid var(--line2);margin-top:5px;overflow:hidden;border-radius:1px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#7bd88f);transition:width .4s}
+.realm-b{display:none;padding:2px 14px 14px}
+.realm.open .realm-b{display:block}
+.realm .chev{color:var(--faint);transition:.2s}
+.realm.open .chev{transform:rotate(90deg)}
+.lore{color:var(--dim);font-size:13.5px;font-style:italic;text-align:center;padding:4px 30px 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+
+/* quests = shop list rows */
+.q{border:1px solid var(--line);margin:6px 0;background:rgba(5,10,12,.42);transition:.15s;border-left:3px solid transparent;border-radius:2px}
+.q:hover{border-color:var(--line2);border-left-color:var(--mist)}
+.q.done{opacity:.5}
+.q.done .qt{text-decoration:line-through;text-decoration-color:var(--faint)}
+.q.next{border-color:rgba(238,244,245,.7);border-left:3px solid var(--green);box-shadow:0 0 0 1px rgba(238,244,245,.25),0 0 20px rgba(127,208,220,.15)}
+.qh{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.chk{appearance:none;width:18px;height:18px;flex:none;border:1.5px solid var(--line2);transform:rotate(45deg);cursor:pointer;display:grid;place-items:center;background:rgba(5,10,12,.6);transition:.15s;margin:0 4px}
+.chk:checked{background:var(--gold);border-color:var(--gold2);box-shadow:0 0 10px rgba(214,179,92,.5)}
+.chk:checked:after{content:"";width:6px;height:6px;background:#162227}
+.qid{font:500 11px "JetBrains Mono";color:var(--faint);min-width:30px}
+.qt{font-weight:500;flex:1}
+.tag{font:600 9.5px Inter;letter-spacing:.16em;text-transform:uppercase;padding:2px 8px;border:1px solid;white-space:nowrap;border-radius:2px}
+.t-fun{color:#8fe0a3;border-color:rgba(79,179,106,.6);background:rgba(79,179,106,.1)}
+.t-hard{color:var(--gold2);border-color:rgba(214,179,92,.6);background:rgba(214,179,92,.08)}
+.t-core{color:var(--teal2);border-color:rgba(127,208,220,.5)}
+.t-read{color:var(--lav);border-color:rgba(185,168,224,.5)}
+.t-boss{color:#fff;background:var(--red);border-color:#e0675f}
+.t-opt{color:var(--faint);border-color:var(--line2)}
+.mins{font:12px "JetBrains Mono";color:var(--faint);white-space:nowrap}
+.qb{display:none;padding:2px 16px 16px 52px;font-size:14.2px;border-top:1px solid var(--line)}
+.q.open .qb{display:block}
+.qb p{margin:8px 0}
+.done-when{background:rgba(79,179,106,.08);border:1px solid rgba(79,179,106,.3);border-left:3px solid var(--green);padding:8px 10px;margin:10px 0;border-radius:2px}
+.done-when b{color:#8fe0a3;font:600 10px Inter;letter-spacing:.2em;text-transform:uppercase;display:block}
+.nptags{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.nptags span{font:11px "JetBrains Mono";color:var(--teal2);background:rgba(127,208,220,.07);border:1px solid var(--line);padding:1px 7px;cursor:pointer;border-radius:2px}
+.nptags span:hover{border-color:var(--teal)}
+.ladder{margin-top:10px;padding-top:6px}
+.ladder .h{display:none;border:1px solid var(--line);padding:8px 11px;margin:7px 0;background:rgba(63,102,112,.18);border-radius:2px}
+.ladder .h.show{display:block;animation:fade .2s}
+.ladder .h b{font:600 10px Inter;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
+.qactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.links a{margin-right:12px}
+
+/* guide cards = codex */
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.toc a{border:1px solid var(--line2);padding:4px 11px;font:500 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);background:rgba(5,10,12,.4);border-radius:2px}
+.toc a:hover{color:var(--gold2);border-color:var(--gold)}
+.card{padding:0 0 18px;margin-bottom:16px;scroll-margin-top:80px;overflow:hidden}
+.cbody{padding:6px 26px 0}
+.cbody>p{margin:12px 0}
+.cbody .katex-display{margin:14px 0}
+.card h2{margin:0;font-size:17px;text-transform:uppercase;text-align:center;padding:12px 18px;background:rgba(5,10,12,.55);border-bottom:1px solid var(--line2)}
+.card .sub{background:rgba(238,244,245,.9);color:#162227;font:600 10px Inter;letter-spacing:.24em;text-transform:uppercase;padding:3px 22px;margin:0!important}
+.card h3{font:600 12px Inter;letter-spacing:.2em;text-transform:uppercase;color:var(--teal2);margin:24px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.card ul{padding-left:20px}
+.card li{margin:3px 0}
+.checks{background:rgba(214,179,92,.06);border:1px solid rgba(214,179,92,.3);padding:12px 16px;margin-top:20px;border-radius:2px;font-size:14px}
+.checks b{font:600 10px Inter;letter-spacing:.22em;text-transform:uppercase;color:var(--gold2)}
+.checks details{margin:5px 0}
+.checks summary{cursor:pointer}
+.checks details p{color:var(--dim);margin:4px 0 4px 16px}
+.pit{border-left:3px solid var(--red);background:rgba(200,66,58,.08);padding:9px 14px;margin:16px 0;border-radius:0 2px 2px 0;font-size:14px;line-height:1.65}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:rgba(5,10,12,.55);font:600 10.5px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+td{background:rgba(5,10,12,.2)}
+.tblwrap{overflow-x:auto}
+.hidden{display:none!important}
+
+/* toast & timer */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:linear-gradient(180deg,#2a434a,#1a2a2f);border:1px solid var(--line2);border-top:2px solid var(--gold);color:var(--text);padding:11px 18px;border-radius:3px;max-width:92vw;z-index:50;transition:.3s;box-shadow:0 10px 40px rgba(0,0,0,.6);font-size:14px}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#timer{position:fixed;right:16px;bottom:16px;z-index:40;background:linear-gradient(180deg,#2a434a,#1a2a2f);border:1px solid var(--line2);border-radius:3px;padding:8px 12px;display:none;align-items:center;gap:12px;font:500 15px "JetBrains Mono"}
+#timer.on{display:flex}
+#timer.warn{border-color:var(--gold);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 24px rgba(214,179,92,.5)}}
+#timer small{font:500 10px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:block}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:18px}
+.rule{padding:12px 14px}
+.rule>b{font:600 11px Inter;letter-spacing:.2em;text-transform:uppercase;color:#fff;display:block;margin-bottom:4px}
+.rule>b:before{content:"◆ ";color:var(--gold)}
+.rule span{color:var(--dim);font-size:13px}
+footer{color:var(--faint);text-align:center;font:500 10px Inter;letter-spacing:.2em;text-transform:uppercase;margin-top:30px}
+@media(max-width:700px){
+  .waypoint{grid-template-columns:1fr}
+  .waypoint>div:last-child{border-left:none;border-top:1px solid var(--line)}
+  .qb{padding-left:14px}
+  nav{width:100%;overflow-x:auto}
+  nav button{min-height:44px;padding:0 12px;font-size:11px}
+  nav kbd{display:none}
+  .search{flex:1 1 100%;max-width:none;padding-bottom:8px}
+  .realm-h .meta{min-width:70px}
+}
+
+/* numpy patterns */
+.intro{color:var(--dim);font-style:italic}
+.pats{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:6px}
+.pat,.cbody,.qb{min-width:0}
+.pat{padding:14px 0 4px;border-top:1px solid var(--line)}
+.pat:first-child{border-top:none}
+.pat-h{font:600 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+.pat-h:before{content:"◆";color:var(--gold);margin-right:8px;font-size:9px;vertical-align:2px}
+.pat p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.pat pre{margin:10px 0 8px}
+.qb pre{font-size:12.5px}
+/* highlight.js theme: frost & gold */
+.hljs-keyword,.hljs-built_in,.hljs-type{color:#7fd0dc}
+.hljs-title,.hljs-title.function_,.hljs-function .hljs-title{color:#a9e6ee}
+.hljs-number,.hljs-literal{color:#f1d184}
+.hljs-string{color:#d6b35c}
+.hljs-comment{color:#6f8b93;font-style:italic}
+.hljs-params{color:#dfe9eb}
+.hljs-operator,.hljs-punctuation{color:#b9cdd1}
+.hljs-meta,.hljs-attr{color:#b9a8e0}
+.hl-fn{color:#a9e6ee}
+.hl-mod{color:#b9a8e0}
+/* neovim side quests */
+kbd{display:inline-block;font:600 11.5px "JetBrains Mono",monospace;color:#eef4f5;background:linear-gradient(180deg,#2c444b,#1a2a2f);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:1px 6px;margin:1px 0;line-height:1.5;white-space:nowrap}
+.vsq{border:1px solid rgba(127,208,220,.35);border-left:3px solid var(--teal);background:rgba(127,208,220,.06);border-radius:2px;margin:12px 0}
+.vsq-h{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;flex-wrap:wrap}
+.vsq-l{font:600 10px Inter;letter-spacing:.2em;text-transform:uppercase;color:var(--teal2)}
+.vsq-t{font-weight:500;flex:1;min-width:160px}
+.vsq-b{padding:0 14px 12px 44px;font-size:14px;line-height:1.75;color:var(--dim)}
+.vsq-b code{color:#d9f3f6}
+.qb .vsq .vsq-b{display:block}
+#v-vim .vsq .vsq-b{display:none}
+#v-vim .vsq.open .vsq-b{display:block}
+#v-vim .vsq{margin:6px 0}
+.vsq.vdone{opacity:.55}
+.vsq.vdone .vsq-t{text-decoration:line-through}
+.goq{font:500 11px "JetBrains Mono";color:var(--gold2);background:none;border:1px solid rgba(214,179,92,.5);border-radius:2px;padding:1px 6px;cursor:pointer}
+.goq:hover{background:var(--gold);color:#162227}
+/* back to quest */
+#backq{position:fixed;left:16px;bottom:16px;z-index:41;display:none;align-items:center;gap:8px;background:linear-gradient(180deg,#2a434a,#1a2a2f);border:1px solid var(--gold);color:var(--gold2);font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;border-radius:3px;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
+#backq.on{display:flex;animation:fade .2s}
+#backq:hover{background:var(--gold);color:#162227}
+#backq span{font-size:15px}
+@media(max-width:700px){.cbody{padding:4px 16px 0} pre{padding:12px 14px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><div class="sigil"><span>ᛉ</span></div><div><h1>The Nine Realms of NLP</h1><small>NumPy forge · Torch steel</small></div></div>
+    <nav id="nav">
+      <button data-v="quests" class="on">Quests<kbd>1</kbd></button>
+      <button data-v="guide">Guide<kbd>2</kbd></button>
+      <button data-v="lookup">Lookup<kbd>3</kbd></button>
+      <button data-v="numpy">NumPy<kbd>4</kbd></button>
+      <button data-v="papers">Scrolls<kbd>5</kbd></button>
+      <button data-v="vim">Neovim<kbd>6</kbd></button>
+    </nav>
+    <div class="search"><input id="q" placeholder="Search  ( / )" autocomplete="off"></div>
+  </div>
+  <div class="xpbar"><i id="xp"></i></div>
+</header>
+
+<main>
+  <section class="view on" id="v-quests">
+    <div class="waypoint">
+      <div>
+        <div class="wp-head">Equipped · Current Quest</div><div class="lbl">Your path continues</div>
+        <div class="nq" id="nextTitle">—</div>
+        <input id="savept" placeholder="Save point: write tomorrow's first move before you stop (e.g. 'gradcheck Linear.backward, dW is off')">
+      </div>
+      <div>
+        <div class="stats">
+          <div class="stat"><b id="sDone">0</b><span>Quests</span></div>
+          <div class="stat"><b id="sBoss">0</b><span>Bosses</span></div>
+          <div class="stat"><b id="sHrs">0</b><span>Hours</span></div>
+          <div class="stat"><b id="sVim">0</b><span>Vim</span></div>
+        </div>
+        <div style="text-align:center;margin-top:10px"><button class="btn ember" id="goNext">Go to next quest (n)</button></div>
+      </div>
+    </div>
+    <div class="rules" id="rules"></div>
+    <div id="realms"></div>
+  </section>
+
+  <section class="view" id="v-guide"><div class="toc" id="gtoc"></div><div id="guide"></div></section>
+  <section class="view" id="v-lookup"><div class="toc" id="ltoc"></div><div id="lookup"></div></section>
+  <section class="view" id="v-numpy"><div class="toc" id="ntoc"></div><div id="numpy"></div></section>
+  <section class="view" id="v-papers"><div id="papers"></div></section>
+  <section class="view" id="v-vim"><div class="toc" id="vtoc"></div><div id="vim"></div></section>
+  <footer>ᚠᚢᚦᚨᚱᚲ · Keys: 1–6 tabs · / search · n next quest · b back to quest · Progress is saved in this browser · Built for Yash's December quest</footer>
+</main>
+
+<div id="timer"><div><small id="tLbl">Quest timer</small><span id="tVal">00:00</span></div><button class="btn sm" id="tStop">End</button></div>
+<div id="toast"></div>
+<button id="backq"></button>
+
+<script>
+const R=String.raw;
+const RULES=[
+ ['The Stuck Rule', 'Stuck for 25 minutes? Climb one rung of the hint ladder. The gradient checker (1.3) is your sword: it tells you which layer is lying.'],
+ ['The Stopping Rule', 'End the day when the next quest is <b>Loot</b> or a <b>Scroll</b>. If a <b>Trial</b> is next, read its Hint I before you stop.'],
+ ['The Save Point', 'Before you close the laptop, write tomorrow\'s first move in the box above. Tomorrow you start without having to decide anything.'],
+ ['Two Passes', 'Forge it in NumPy (understand), then rebuild in Torch (speed). Make both versions agree before you move on.'],
+];
+
+const REALMS=[
+/* ======================= MIDGARD ======================= */
+{id:'midgard',name:'Midgard',rune:'ᛗ',color:'#f1d184',sub:'Act 0 · Shores of counting · your first language model',
+lore:'Every journey starts small. Before you learn anything, count. A bigram model is just a table, and it already writes (bad) Shakespeare.',
+quests:[
+{id:'0.1',type:'fun',mins:30,title:'Set up your forge',np:[],
+body:R`<p>Create a GitHub repo <code>nlp-from-scratch</code> with this layout:</p>
+<pre>nlp-from-scratch/
+  forge/        # YOUR library: layers.py, losses.py, optim.py, gradcheck.py
+  quests/       # one notebook or script per quest (0_1_setup.ipynb ...)
+  data/         # gitignored
+  README.md     # results tables live here</pre>
+<p>Each Colab session: clone the repo, add it to <code>sys.path</code>, import from <code>forge</code>. Edit library code locally, push, then pull in Colab.</p>`,
+done:'A Colab notebook runs <code>from forge import layers</code> without errors.',
+hints:[R`Colab forgets everything between sessions, so the repo is your persistent brain.`,
+R`<pre>!git clone https://github.com/USER/nlp-from-scratch
+import sys; sys.path.append('/content/nlp-from-scratch')
+# later sessions: !cd nlp-from-scratch && git pull</pre>`,
+R`<pre>%load_ext autoreload
+%autoreload 2   # re-imports forge/ automatically after you git pull</pre>`]},
+
+{id:'0.2',type:'fun',mins:30,title:'Read the text',np:['arrays','unique'],guide:'np',
+body:R`<p>Download Tiny Shakespeare (~1 MB). Find the unique characters, then build <code>stoi</code> (char→int) and <code>itos</code> (int→char). Encode the whole text into one NumPy int array <code>data</code>, and split it 90/10 into train and val.</p>`,
+links:R`<a href="https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt" target="_blank">tinyshakespeare/input.txt</a>`,
+done:'<code>decode(encode("hello"))=="hello"</code> and <code>data.shape</code> is about 1.1M.',
+hints:['Vocabulary = sorted(set(text)). That gives 65 characters.',
+R`<pre>chars=sorted(set(text)); stoi={c:i for i,c in enumerate(chars)}
+data=np.array([stoi[c] for c in text],dtype=np.int64)</pre>`,
+R`<pre>n=int(.9*len(data)); train,val=data[:n],data[n:]</pre>`]},
+
+{id:'0.3',type:'hard',mins:60,title:'The bigram table',np:['add.at','keepdims','axis'],guide:'lm',
+body:R`<p>Build a count matrix $N \in \mathbb{R}^{V \times V}$ where $N_{ij}$ = how often char $j$ follows char $i$. Do it <b>without a Python loop</b>. Then turn each row into a probability distribution:</p>
+$$P(c_{t+1}=j \mid c_t=i)=\frac{N_{ij}}{\sum_k N_{ik}}$$`,
+done:'Every row of <code>P</code> sums to 1 (check with <code>np.allclose(P.sum(1),1)</code>).',
+hints:['Each pair (data[t], data[t+1]) adds +1 to one cell. Fancy indexing with repeated indices does NOT accumulate, but np.add.at does.',
+R`<pre>N = zeros(V,V)
+add.at(N, (data[:-1], data[1:]), 1)
+P = N / N.sum(axis=1, keepdims=True)</pre>`,
+R`<pre>N=np.zeros((V,V)); np.add.at(N,(train[:-1],train[1:]),1)
+P=N/N.sum(1,keepdims=True)</pre>`]},
+
+{id:'0.4',type:'fun',mins:25,title:'Summon gibberish',np:['random'],
+body:R`<p>Start from a newline. Repeatedly sample the next character from row <code>P[current]</code>. Generate 400 characters and laugh at it. Then fix the seed so the output is the same every run.</p>`,
+done:'You have printed 400 characters of pseudo-Shakespeare.',
+hints:['np.random.choice takes a probability vector p.',
+R`<pre>rng=np.random.default_rng(0); i=stoi['\n']; out=[]
+for _ in range(400): i=rng.choice(V,p=P[i]); out.append(itos[i])</pre>`]},
+
+{id:'0.5',type:'core',mins:45,title:'Measure surprise',np:['log','fancy-index'],guide:'lm',
+body:R`<p>Compute the average negative log-likelihood (NLL) on val, and the perplexity:</p>
+$$\text{NLL}=-\frac{1}{T}\sum_t \log P(c_{t+1}\mid c_t),\qquad \text{PPL}=e^{\text{NLL}}$$
+<p>If any val bigram was never seen in train, you get <code>-inf</code>. Fix it with add-$k$ smoothing: $N+k$ before normalizing.</p>`,
+done:'Finite val perplexity printed for k = 1.',
+hints:['Perplexity = "how many characters the model is effectively choosing between". A uniform model over 65 chars has PPL 65.',
+R`<pre>logp = log(P[val[:-1], val[1:]])   # fancy index gives T values at once
+nll = -mean(logp)</pre>`]},
+
+{id:'0.B',type:'boss',mins:45,title:'BOSS · The Bigram Draugr',np:[],
+body:R`<p>Make a small results table with train and val PPL for $k \in \{0.01, 0.1, 1, 10\}$. Plot val PPL against $k$ on a log x-axis. In two sentences: why does a very large $k$ hurt?</p>`,
+done:'Table + plot committed to README under "Midgard".'},
+]},
+
+/* ======================= ALFHEIM ======================= */
+{id:'alfheim',name:'Alfheim',rune:'ᚨ',color:'#a9e6ee',sub:'Act 1 · The Forge of Gradients · your own mini-PyTorch',
+lore:'Here you forge the weapon you will carry through every realm: layers that know their own derivatives, and a checker that never lies.',
+quests:[
+{id:'1.1',type:'read',mins:30,title:'Watch the light of backprop',np:[],guide:'backprop',
+body:R`<p>Watch 3Blue1Brown's backprop lesson, then skim CS231n's "backprop intuition" page up to "Patterns in backward flow". The one idea to take away: <b>each node only needs its local derivative times the gradient flowing in from above.</b></p>`,
+links:R`<a href="https://www.3blue1brown.com/lessons/backpropagation" target="_blank">3B1B · Backpropagation</a> <a href="https://cs231n.github.io/optimization-2/" target="_blank">CS231n · Backprop intuition</a>`,
+done:'You can explain why the gradient of an addition node "distributes" and a multiply node "swaps".'},
+
+{id:'1.2',type:'hard',mins:75,title:'Forge the Linear layer',np:['matmul','axis','shapes'],guide:'backprop',
+body:R`<p>In <code>forge/layers.py</code>: a <code>Linear(in_dim,out_dim)</code> class with <code>forward(x)</code>, which caches x, and <code>backward(dout)</code>, which sets <code>self.dW</code> and <code>self.db</code> and returns <code>dx</code>.</p>
+$$Y=XW+b,\quad \frac{\partial L}{\partial W}=X^\top \frac{\partial L}{\partial Y},\quad \frac{\partial L}{\partial X}=\frac{\partial L}{\partial Y}W^\top,\quad \frac{\partial L}{\partial b}=\sum_{\text{rows}}\frac{\partial L}{\partial Y}$$
+<p>Shapes: X (B, in), W (in, out), Y (B, out). Also add a <code>params()</code> method returning <code>[(W,dW),(b,db)]</code>.</p>`,
+done:'Shapes of dW, db, dx equal the shapes of W, b, x.',
+hints:['Shape-match your way to the answer: dW must be (in,out). The only way to get that from X (B,in) and dY (B,out) is X.T @ dY.',
+R`<pre>forward:  self.x = x;  return x @ W + b
+backward: dW = x.T @ dout; db = dout.sum(0); return dout @ W.T</pre>`,
+R`Init weights small: <code>W = rng.normal(0, 1/np.sqrt(in_dim), (in_dim,out_dim))</code>. Store grads on the object so the optimizer can find them.`]},
+
+{id:'1.3',type:'hard',mins:60,title:'The gradient checker (your sword)',np:['copy','nditer'],guide:'gradcheck',
+body:R`<p>Write <code>forge/gradcheck.py</code>: for a scalar loss function f and a parameter array, estimate each partial derivative with central differences and compare it against your analytic gradient.</p>
+$$\frac{\partial f}{\partial \theta_i}\approx\frac{f(\theta+h e_i)-f(\theta-h e_i)}{2h},\qquad \text{rel err}=\frac{|a-n|}{\max(|a|,|n|,10^{-12})}$$
+<p>Use float64, $h=10^{-5}$. Relative error below about $10^{-6}$ means it's correct.</p>`,
+done:'Linear passes gradcheck for W, b and x with a random "loss = sum(Y * R)" where R is fixed random.',
+hints:['Using L = sum(Y*R) with a fixed random R means dL/dY = R. That gives you a scalar loss to test any layer.',
+R`<pre>for each index i in theta:
+  old=theta[i]; theta[i]=old+h; fp=f(); theta[i]=old-h; fm=f(); theta[i]=old
+  num[i]=(fp-fm)/(2h)</pre>`,
+R`<pre>it=np.nditer(theta,flags=['multi_index'])
+while not it.finished:
+    i=it.multi_index; ...; it.iternext()</pre>`]},
+
+{id:'1.4',type:'fun',mins:30,title:'Quick blades: ReLU, Tanh, Sigmoid',np:['where','elementwise'],
+body:R`<p>Three tiny layers, each with forward and backward. Run each through your gradcheck. These are quick wins.</p>
+$$\tanh'(z)=1-\tanh^2 z,\qquad \sigma'(z)=\sigma(z)(1-\sigma(z)),\qquad \text{ReLU}'(z)=\mathbb{1}[z>0]$$`,
+done:'Three green gradchecks.',
+hints:['Cache the OUTPUT for tanh and sigmoid; their derivatives are cheapest written in terms of it.']},
+
+{id:'1.5',type:'hard',mins:60,title:'Softmax + Cross-Entropy',np:['logsumexp','fancy-index','keepdims'],guide:'softmax',
+body:R`<p><code>forge/losses.py</code>: <code>softmax_ce(logits, y)</code> returns the mean loss and dlogits. Subtract the row max for numerical stability. The combined gradient is beautifully simple:</p>
+$$\frac{\partial L}{\partial z}=\frac{1}{B}\left(\text{softmax}(z)-\text{onehot}(y)\right)$$`,
+done:'gradcheck passes, and the loss for uniform logits equals $\log V$.',
+hints:['Never exponentiate raw logits. exp(1000) = inf. Shift each row by its max first; softmax is unchanged.',
+R`<pre>z = logits - logits.max(1,keepdims)
+logp = z - log(sum(exp(z),1,keepdims))
+loss = -mean(logp[arange(B), y])
+d = exp(logp); d[arange(B),y] -= 1; d /= B</pre>`]},
+
+{id:'1.6',type:'core',mins:45,title:'Optimizers: SGD, Momentum, Adam',np:['inplace'],guide:'optim',
+body:R`<p><code>forge/optim.py</code>: each optimizer takes a list of (param, grad) pairs and updates the params <b>in place</b> (<code>p -= ...</code>, never <code>p = p - ...</code>, which creates a new array and silently breaks training).</p>
+$$m\leftarrow\beta_1 m+(1-\beta_1)g,\quad v\leftarrow\beta_2 v+(1-\beta_2)g^2,\quad \theta\leftarrow\theta-\eta\frac{\hat m}{\sqrt{\hat v}+\epsilon}$$`,
+done:'Adam minimizes $f(x)=(x-3)^2$ from x=0 to about 3.',
+hints:['Bias correction: m_hat = m/(1-beta1**t). Without it the first steps are tiny.']},
+
+{id:'1.7',type:'fun',mins:45,title:'Tame the spiral',np:['meshgrid','argmax'],
+body:R`<p>Generate the classic 3-arm spiral dataset (300 points). Write a tiny <code>Sequential</code> container and train Linear-ReLU-Linear with your Adam. Plot the decision regions. Watching it carve the spirals is pure loot.</p>`,
+done:'>95% train accuracy and a pretty decision-boundary plot.',
+hints:['Sequential.forward loops through layers; backward loops in reverse, passing dout along.',
+R`<pre>for l in reversed(self.layers): dout = l.backward(dout)</pre>`]},
+
+{id:'1.8',type:'core',mins:45,title:'Mirror in Torch',np:['from_numpy'],guide:'torch',
+body:R`<p>Build the same MLP with <code>nn.Sequential</code>. Copy your NumPy weights into it (careful: <code>nn.Linear.weight</code> is (out,in), the transpose of yours). Run one batch through both and assert the losses <b>and the gradients</b> match.</p>`,
+done:'<code>np.allclose(my_dW, torch_layer.weight.grad.T.numpy(), atol=1e-6)</code> is True.',
+hints:['Use float64 in torch too (torch.float64), otherwise tiny float32 differences fail allclose.',
+R`<pre>lin.weight.data = torch.from_numpy(W.T.copy()); lin.bias.data=torch.from_numpy(b)
+loss=F.cross_entropy(model(X),y); loss.backward()</pre>`]},
+
+{id:'1.B',type:'boss',mins:60,title:'BOSS · The Forge Trial',np:[],
+body:R`<p>Train an MLP on scikit-learn's <code>load_digits</code> (8x8 images, 10 classes) with <b>your library only</b>, using mini-batches and Adam. Reach >95% val accuracy. Then do the same in torch and record the wall-clock time of both.</p>`,
+done:'README table: accuracy and time for NumPy vs Torch. Your forge is now battle-tested.'},
+]},
+
+/* ======================= VANAHEIM ======================= */
+{id:'vanaheim',name:'Vanaheim',rune:'ᚹ',color:'#8fe0a3',sub:'Act 2 · Language models · n-grams, smoothing, Bengio\'s neural LM',
+lore:'This is the realm of the old magic: counting words. Then a neural model learns that "cat" and "dog" are cousins, which counting never could. (Assignment Project 1, Task 1.)',
+quests:[
+{id:'2.1',type:'core',mins:45,title:'WikiText-2 pipeline',np:['Counter-to-array'],
+body:R`<p>Load WikiText-2 (<code>load_dataset("Salesforce/wikitext","wikitext-2-raw-v1")</code>). Follow the assignment's rules: concatenate the lines into one token stream, lowercase, use a punctuation-aware tokenizer, build the vocab from <b>train only</b> (top 30k), and map everything else to <code>&lt;unk&gt;</code>. Save the id arrays to <code>.npy</code>.</p>`,
+done:'Three id arrays (train/val/test) saved; OOV rate on val printed.',
+hints:['re.findall(r"\\w+|[^\\w\\s]", line.lower()) is a fine punctuation-aware tokenizer.']},
+
+{id:'2.2',type:'core',mins:60,title:'Counting n-grams',np:[],guide:'lm',
+body:R`<p>Count unigrams, bigrams and trigrams with <code>Counter</code> over tuples. Compute the MLE trigram probability, then val perplexity. You will hit zeros, and that is the point.</p>
+$$P_{\text{MLE}}(w_i\mid w_{i-2},w_{i-1})=\frac{c(w_{i-2},w_{i-1},w_i)}{c(w_{i-2},w_{i-1})}$$`,
+done:'You can show one ordinary val sentence that gets probability 0.',
+hints:['zip(ids, ids[1:], ids[2:]) yields trigrams.']},
+
+{id:'2.3',type:'hard',mins:75,title:'The art of smoothing',np:[],guide:'smooth',
+body:R`<p>Implement add-$k$, then <b>linear interpolation</b> of tri/bi/uni with $\lambda$s tuned on val (a grid search is fine). Optionally attempt interpolated Kneser–Ney.</p>
+$$\hat P=\lambda_3 P_3+\lambda_2 P_2+\lambda_1 P_1,\qquad \textstyle\sum\lambda=1$$`,
+done:'Val PPL for add-k (best k) and interpolation (best λ) recorded.',
+hints:['Interpolation never gives 0 as long as the unigram term covers every vocab word (including &lt;unk&gt;).',
+'Grid: λ3 in {.1..8}, λ2 in {.1..(1-λ3)}, λ1 = rest. Pick the lowest val PPL. Never tune on test.']},
+
+{id:'2.4',type:'fun',mins:20,title:'Trigram oracle speaks',np:['random'],
+body:R`<p>Sample 50 words from your interpolated trigram model starting from a 2-word prompt. Notice how locally fluent and globally nonsensical it is.</p>`,
+done:'Funny sample pasted into README.'},
+
+{id:'2.5',type:'hard',mins:45,title:'Forge the Embedding layer',np:['add.at','fancy-index'],guide:'embed',
+body:R`<p><code>Embedding(V,d)</code>: forward = <code>W[idx]</code> (any idx shape). Backward must <b>accumulate</b> gradients, because the same word appears many times in a batch.</p>`,
+done:'gradcheck passes with repeated indices in idx.',
+hints:['dW[idx] += dout is WRONG for repeated indices (only the last write survives).',
+R`<pre>self.dW = np.zeros_like(W); np.add.at(self.dW, idx, dout)</pre>`]},
+
+{id:'2.6',type:'hard',mins:90,title:'Bengio\'s neural LM (NumPy)',np:['reshape','fancy-index'],guide:'nlm',
+body:R`<p>Predict word $t$ from the previous $n=3$ words: embed each one (d=64), concatenate them (3·64), pass through Linear→tanh (H=256), then Linear→softmax over V. Use a <b>10k vocab</b> to keep NumPy fast. Build the context windows with array slicing, not loops.</p>
+$$h=\tanh([e_{t-3};e_{t-2};e_{t-1}]W_1+b_1),\qquad P(w_t)=\text{softmax}(hW_2+b_2)$$`,
+done:'Training loss drops well below the unigram baseline; val PPL printed.',
+hints:['Every piece already exists in your forge. This quest is just wiring.',
+R`<pre>X = stack([ids[i:N-3+i] for i in range(3)],1)   # (N-3, 3)
+Y = ids[3:]
+emb = E.forward(X)            # (B,3,d)
+h  = emb.reshape(B, 3*d)      # remember to reshape dout back in backward!</pre>`,
+'Too slow? Batch size 512, about 3 epochs, lr 1e-3 Adam. V=10k gives a 256×10k output matmul, so it is fine on CPU.']},
+
+{id:'2.7',type:'fun',mins:30,title:'Peek into its mind',np:['argsort','norm'],
+body:R`<p>Plot the loss curve. Sample sentences. For words like <i>king, france, monday, good</i>, print the 5 nearest neighbours by cosine similarity in your embedding matrix. Seeing structure emerge is the loot.</p>`,
+done:'Neighbours list in README.'},
+
+{id:'2.8',type:'core',mins:60,title:'Port to Torch, full vocab, GPU',np:[],guide:'torch',
+body:R`<p>Rewrite with <code>nn.Embedding</code>, <code>nn.Linear</code>, <code>F.cross_entropy</code>, on a Colab GPU with the full 30k vocab. Write a clean, reusable training loop (<code>train_epoch</code>, <code>evaluate</code>) that you will keep using in every later act.</p>`,
+done:'Torch version beats NumPy PPL (bigger vocab / more epochs) and you have measured the speedup.',
+hints:['model.train()/model.eval() + torch.no_grad() for evaluation. Move both the model and the batches to "cuda".']},
+
+{id:'2.B',type:'boss',mins:45,title:'BOSS · The Perplexity Troll',np:[],
+body:R`<p>One table: val/test PPL for MLE trigram (∞), add-k, interpolated, [KN], Bengio-NumPy (10k), Bengio-Torch (30k). Two sentences on why the neural model wins. <b>Keep this table: you will add rows to it in later realms.</b></p>`,
+done:'The Great LM Table is born in README.'},
+]},
+
+/* ======================= SVARTALFHEIM ======================= */
+{id:'svart',name:'Svartalfheim',rune:'ᛞ',color:'#d9c7a0',sub:'Act 3 · The dwarven mines of meaning · word vectors',
+lore:'The dwarves say you shall know a word by the company it keeps. Mine meaning from co-occurrence, then forge it again with word2vec. (Project 5, Task 1.)',
+quests:[
+{id:'3.1',type:'read',mins:20,title:'Scroll: The Illustrated word2vec',np:[],guide:'embed',
+body:R`<p>Read Jay Alammar's illustrated post. Focus on skip-gram and negative sampling; skip the history.</p>`,
+links:R`<a href="https://jalammar.github.io/illustrated-word2vec/" target="_blank">The Illustrated Word2vec</a>`,
+done:'You can draw the skip-gram training pairs for a sentence with window 2.'},
+
+{id:'3.2',type:'core',mins:45,title:'Co-occurrence matrix',np:['add.at','sparse'],
+body:R`<p>On WikiText-2 train (top 10k words), count how often each word pair occurs within ±2 positions. Build it with vectorized offsets and <code>np.add.at</code> (or <code>scipy.sparse.coo_matrix</code>).</p>`,
+done:'Symmetric 10k×10k matrix C; the top co-occurring pairs look sensible.',
+hints:[R`<pre>for off in [1,2]: np.add.at(C,(ids[:-off],ids[off:]),1)
+C = C + C.T</pre>`]},
+
+{id:'3.3',type:'hard',mins:60,title:'PPMI + SVD',np:['log','svd','where'],guide:'embed',
+body:R`<p>Turn counts into Positive PMI, then compress with truncated SVD to 100 dimensions.</p>
+$$\text{PMI}(w,c)=\log\frac{P(w,c)}{P(w)P(c)},\qquad \text{PPMI}=\max(0,\text{PMI})$$`,
+done:'Word vectors $U_k\sqrt{S_k}$ of shape (10k,100).',
+hints:['log(0) = -inf. Compute only where C>0, or use np.errstate + np.maximum(pmi,0) then nan_to_num.',
+R`<pre>from scipy.sparse.linalg import svds
+U,S,Vt = svds(ppmi_sparse, k=100); vecs = U*np.sqrt(S)</pre>`]},
+
+{id:'3.4',type:'fun',mins:30,title:'The analogy playground',np:['norm','argsort'],
+body:R`<p>Nearest neighbours, plus <code>king - man + woman</code>. Try 10 analogies of your own and keep the funniest failures.</p>`,
+done:'At least 3 analogies that work.'},
+
+{id:'3.5',type:'hard',mins:90,title:'Skip-gram w/ negative sampling (NumPy)',np:['fancy-index','add.at','random'],guide:'w2v',
+body:R`<p>Two matrices: input $W$ and output $C$. For each (center, context) pair, sample $k=5$ negatives from the unigram distribution raised to the $0.75$ power.</p>
+$$L=-\log\sigma(u_o^\top v_c)-\sum_{j=1}^{k}\log\sigma(-u_j^\top v_c)$$
+<p>Derive the gradients yourself (they are short, see the guide), then gradcheck on a tiny vocab.</p>`,
+done:'Loss decreases; neighbours start making sense after 1 epoch.',
+hints:['The derivative of -log σ(x) is σ(x)-1. Of -log σ(-x) it is σ(x).',
+R`<pre>s_pos = sigmoid(sum(U[o]*V[c]))      ; g_pos = s_pos-1
+s_neg = sigmoid(U[neg] @ V[c])     ; g_neg = s_neg
+dV[c] = g_pos*U[o] + g_neg @ U[neg]
+dU[o] = g_pos*V[c];  dU[neg] = outer(g_neg, V[c])</pre>`,
+'Batch it: centers (B,), contexts (B,), negatives (B,k). Use np.einsum("bd,bkd->bk") for the negative scores, and np.add.at for the scatter.']},
+
+{id:'3.6',type:'core',mins:45,title:'SGNS in Torch',np:[],
+body:R`<p>Same model with two <code>nn.Embedding</code>s and <code>F.logsigmoid</code>. Train for longer on the GPU.</p>`,
+done:'Torch vectors are noticeably better than NumPy ones on your analogy list.'},
+
+{id:'3.7',type:'fun',mins:25,title:'Map of the realm',np:['svd'],
+body:R`<p>Project 300 common words to 2D (PCA via your own SVD, or sklearn t-SNE) and plot them with labels. Find the clusters: numbers, months, countries.</p>`,
+done:'Plot saved to README.'},
+
+{id:'3.B',type:'boss',mins:45,title:'BOSS · The Mirror of Words',np:[],
+body:R`<p>Evaluate PPMI-SVD vs SGNS-NumPy vs SGNS-Torch on WordSim-353 (Spearman ρ) and a slice of the Google analogy set (accuracy), as in the assignment's Dataset 5.B.</p>`,
+done:'Embedding table in README, with one paragraph on count-based vs predictive methods.'},
+]},
+
+/* ======================= JOTUNHEIM ======================= */
+{id:'jotun',name:'Jötunheim',rune:'ᚦ',color:'#9fd0f0',sub:'Act 4 · Land of giants · RNNs, BPTT, LSTMs',
+lore:'Giants have long memories. Here a network gains a hidden state, learns through time, and then learns which memories to forget.',
+quests:[
+{id:'4.1',type:'read',mins:30,title:'Scrolls: RNN effectiveness + Understanding LSTMs',np:[],guide:'rnn',
+body:R`<p>Karpathy's "Unreasonable Effectiveness of RNNs" (read up to the Shakespeare samples) and Colah's LSTM post (all of it, it's short and visual).</p>`,
+links:R`<a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/" target="_blank">Karpathy · RNNs</a> <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/" target="_blank">Colah · LSTMs</a>`,
+done:'You can draw an LSTM cell from memory with all 4 gates.'},
+
+{id:'4.2',type:'core',mins:45,title:'The RNN cell, unrolled',np:['shapes','stack'],guide:'rnn',
+body:R`<p>Forward pass of a vanilla RNN over input (B,T,D) with a loop over T. Cache every $h_t$.</p>
+$$h_t=\tanh(x_tW_x+h_{t-1}W_h+b)$$`,
+done:'Output (B,T,H); h_0 = zeros.'},
+
+{id:'4.3',type:'hard',mins:90,title:'Backprop through time',np:['shapes'],guide:'rnn',
+body:R`<p>Loop backward from $t=T-1$ to $0$. The gradient into $h_t$ is <b>the sum of</b> what comes from the output at $t$ and what comes back from $h_{t+1}$. Accumulate dWx, dWh, db across all steps.</p>`,
+done:'gradcheck passes with T=3, B=2, H=4 (tiny, so you can debug by hand).',
+hints:['dtanh: dz = dh * (1 - h_t**2). Then dWx += x_t.T@dz, dWh += h_{t-1}.T@dz, dh_prev = dz@Wh.T.',
+R`<pre>dh_next = 0
+for t in reversed(range(T)):
+    dh = dout[:,t] + dh_next
+    dz = dh*(1-H[:,t]**2)
+    dWx += X[:,t].T@dz; dWh += Hprev[t].T@dz; db += dz.sum(0)
+    dX[:,t] = dz@Wx.T; dh_next = dz@Wh.T</pre>`]},
+
+{id:'4.4',type:'fun',mins:60,title:'Char-RNN dreams of Shakespeare',np:['clip'],
+body:R`<p>Embedding → your RNN → Linear → softmax_ce on Tiny Shakespeare. Truncated BPTT with sequence length 25, carrying the hidden state across chunks, and clip the gradient norm to 5. Print a sample every 500 steps and watch it learn words, then names, then line breaks.</p>`,
+done:'A sample with real words and CHARACTER NAMES: in it.',
+hints:['Gradient clipping: total = sqrt(sum of all grad**2); if total > 5, scale every grad by 5/total.']},
+
+{id:'4.5',type:'core',mins:30,title:'Witness the vanishing',np:['norm'],guide:'rnn',
+body:R`<p>Take the loss at only the last time step and plot $\lVert \partial L/\partial h_t\rVert$ against $t$ for T=50. Try it with Wh initialized small and large. You will see the gradient vanish or explode, and that is exactly why LSTMs exist.</p>`,
+done:'Plot of gradient norm vs time step, for two initializations.'},
+
+{id:'4.6',type:'hard',mins:60,title:'LSTM cell · forward',np:['split','sigmoid'],guide:'lstm',
+body:R`<p>One matmul for all 4 gates, then split the result into i, f, g, o.</p>
+$$[i,f,g,o]=[x_t;h_{t-1}]W+b,\quad c_t=\sigma(f)\odot c_{t-1}+\sigma(i)\odot\tanh(g),\quad h_t=\sigma(o)\odot\tanh(c_t)$$`,
+done:'Forward runs over (B,T,D); cache all gate activations.',
+hints:['Initialize the forget-gate bias to 1. It helps memory from day one.']},
+
+{id:'4.7',type:'hard',mins:90,title:'LSTM cell · backward',np:['concatenate'],guide:'lstm',
+body:R`<p>The hardest backward pass in the quest. Go gate by gate, using the guide's cheat-sheet. The cell state $c$ gets gradient from two places: $h_t$ and $c_{t+1}$.</p>`,
+done:'gradcheck passes on tiny sizes. This is a major milestone.',
+hints:['Write it as 5 tiny steps: dh→do,dc ; dc→df,di,dg,dc_prev ; gates→pre-activations ; pre-acts→dW,dx,dh_prev.',
+R`<pre>do = dh*tanh(c)            ; dc += dh*o*(1-tanh(c)**2)
+df = dc*c_prev ; di = dc*g ; dg = dc*i ; dc_prev = dc*f
+da = concat([di*i*(1-i), df*f*(1-f), dg*(1-g**2), do*o*(1-o)])
+dW += xh.T@da ; dxh = da@W.T  -> split into dx, dh_prev</pre>`,
+'Here i,f,o are AFTER sigmoid and g is AFTER tanh. Mixing up pre- and post-activations is the #1 bug.']},
+
+{id:'4.8',type:'fun',mins:45,title:'Torch char-LSTM',np:[],guide:'torch',
+body:R`<p>Use <code>nn.LSTM(batch_first=True)</code> on Shakespeare with 2 layers and 512 hidden units. Compare its samples with your RNN's. Much better, and much faster.</p>`,
+done:'Side-by-side samples: RNN vs LSTM.'},
+
+{id:'4.9',type:'core',mins:30,title:'Your LSTM vs nn.LSTM',np:[],
+body:R`<p>Copy your weights into <code>nn.LSTM</code> and match the outputs exactly. Gotcha: torch stores the gates in the order (i, f, g, o) in <code>weight_ih_l0</code> (4H, D), with separate ih/hh matrices and two biases.</p>`,
+done:'Outputs agree to 1e-6.'},
+
+{id:'4.B',type:'boss',mins:90,title:'BOSS · The Giant\'s Language Model',np:[],
+body:R`<p>A word-level LSTM LM on WikiText-2 in torch, inspired by AWD-LSTM (Project 1, Task 2): embedding dropout, dropout between layers, <b>weight tying</b> (output layer = embedding matrix), gradient clipping, and lr decay on plateau. Add a row to the Great LM Table. Beat Bengio.</p>`,
+done:'Test PPL clearly below Bengio\'s. (About 100–130 is a solid target for a small model trained for ~20 epochs.)'},
+]},
+
+/* ======================= MUSPELHEIM ======================= */
+{id:'muspel',name:'Muspelheim',rune:'ᛋ',color:'#e89a6a',sub:'Act 5 · Trials of fire · tagging with HMMs, Viterbi, BiLSTMs',
+lore:'Label every word: noun, verb, determiner. First with a Hidden Markov Model and the Viterbi search, then with a bidirectional LSTM. (Project 2.)',
+quests:[
+{id:'5.1',type:'core',mins:30,title:'Load UD English EWT',np:[],
+body:R`<p>Load the Universal Dependencies English EWT treebank (see your Datasets PDF §2.1). Map the integer upos codes to their 17 tag names. Print the tag distribution.</p>`,
+done:'Train/val/test lists of (tokens, tags).'},
+
+{id:'5.2',type:'core',mins:45,title:'HMM by counting',np:['log','keepdims'],guide:'hmm',
+body:R`<p>Estimate the transition matrix $A_{ij}=P(t_j\mid t_i)$, the start probabilities, and the emission probabilities $P(w\mid t)$, all add-$k$ smoothed. Handle unknown words with an <code>&lt;unk&gt;</code> token (replace words seen only once in train).</p>`,
+done:'A (17×17), start (17,), emission dict/matrix, all as log-probabilities.'},
+
+{id:'5.3',type:'hard',mins:75,title:'The Viterbi search',np:['argmax','broadcasting'],guide:'hmm',
+body:R`<p>Dynamic programming in log space. For each position, take the best previous tag for every current tag, <b>vectorized over tags</b> with broadcasting. Keep backpointers to recover the path.</p>
+$$\delta_t(j)=\max_i\big[\delta_{t-1}(i)+\log A_{ij}\big]+\log B_j(w_t)$$`,
+done:'Token accuracy on val printed (~90%+ is normal for an HMM).',
+hints:['delta[:,None] + logA gives a (from,to) matrix. Take max and argmax over axis 0.',
+R`<pre>scores = delta[:,None] + logA          # (17,17)
+bp[t]  = scores.argmax(0); delta = scores.max(0) + logB[:, w_t]
+# backtrack: best=delta.argmax(); for t from T-1..1: best=bp[t][best]</pre>`]},
+
+{id:'5.4',type:'fun',mins:30,title:'Confusion heatmap',np:['add.at'],
+body:R`<p>Build a 17×17 confusion matrix with <code>np.add.at</code> and plot it. Which tags get confused (NOUN vs PROPN, ADJ vs VERB)? Separately, what is the accuracy on OOV words alone?</p>`,
+done:'Heatmap + OOV accuracy.'},
+
+{id:'5.5',type:'core',mins:60,title:'BiLSTM tagger (Torch)',np:[],guide:'torch',
+body:R`<p>Embedding → <code>nn.LSTM(bidirectional=True)</code> → Linear(2H, 17). Pad the batches and use <code>ignore_index</code> on the pads in cross-entropy.</p>`,
+done:'Beats the HMM on val, especially on OOV words.',
+hints:['Pad tags with -100: F.cross_entropy ignores -100 by default. Reshape logits to (B*T,17).']},
+
+{id:'5.6',type:'opt',mins:45,title:'Character features for OOV',np:[],
+body:R`<p>Add a char-level CNN or char-BiLSTM per word and concatenate its output with the word embedding. Measure the OOV accuracy gain.</p>`,
+done:'OOV accuracy improves.'},
+
+{id:'5.7',type:'opt',mins:90,title:'CRF on top (reuse your Viterbi!)',np:['logsumexp'],guide:'hmm',
+body:R`<p>Add a learned transition matrix over the BiLSTM emissions. Training uses the forward algorithm (logsumexp instead of max); decoding uses your Viterbi. This is the assignment's Task 2 paper (neural CRF tagger).</p>`,
+done:'BiLSTM-CRF row in the table.'},
+
+{id:'5.B',type:'boss',mins:45,title:'BOSS · Surtr\'s Tagging Trial',np:[],
+body:R`<p>Table: HMM vs BiLSTM [vs BiLSTM-CRF], with overall and OOV accuracy. Bonus: rerun on CoNLL-2003 NER and report entity-level F1 with <code>seqeval</code>.</p>`,
+done:'Tagging table in README.'},
+]},
+
+/* ======================= NIFLHEIM ======================= */
+{id:'nifl',name:'Niflheim',rune:'ᚾ',color:'#cfeff5',sub:'Act 6 · The mist · seq2seq and the birth of attention',
+lore:'In the fog, an encoder must squeeze a whole sentence into one vector, and it fails on long ones. Then attention appears: let the decoder look back.',
+quests:[
+{id:'6.1',type:'fun',mins:30,title:'Forge a toy translation task',np:['random'],
+body:R`<p>Generate 50k synthetic pairs, translating human dates into ISO dates: <i>"saturday, 21 november 2026"</i> → <i>"2026-11-21"</i>, mixing in many formats. Character-level. Training takes minutes, and it is perfect for seeing attention work.</p>`,
+done:'Train/val pairs and char vocabularies for source and target.',
+hints:['Python datetime + random formats: "%d %B %Y", "%A, %b %d %Y", "%m/%d/%y" ...']},
+
+{id:'6.2',type:'core',mins:60,title:'Encoder–decoder (no attention)',np:[],guide:'attn',
+body:R`<p>A GRU encoder whose final hidden state initializes a GRU decoder. Use teacher forcing during training and greedy decoding at eval. Measure exact-match accuracy.</p>`,
+done:'Works on short inputs; note the accuracy.'},
+
+{id:'6.3',type:'read',mins:45,title:'PAPER I · Bahdanau et al. (guided)',np:[],guide:'attn',
+body:R`<p>Open the <b>Scrolls</b> tab for the reading guide. You only need §1, §3.1 and Figure 3, and you can skip the appendix math.</p>`,
+links:R`<a href="https://arxiv.org/abs/1409.0473" target="_blank">arXiv:1409.0473</a>`,
+done:'You can explain in one sentence what the "alignment model" computes.'},
+
+{id:'6.4',type:'hard',mins:75,title:'Additive attention',np:['broadcasting','softmax'],guide:'attn',
+body:R`<p>At each decoder step, score every encoder state, softmax the scores into weights, and take the weighted sum to get the context vector.</p>
+$$e_{tj}=v^\top\tanh(W s_{t-1}+U h_j),\quad \alpha_{tj}=\frac{e^{e_{tj}}}{\sum_k e^{e_{tk}}},\quad c_t=\sum_j \alpha_{tj}h_j$$
+<p>Feed $[y_{t-1};c_t]$ into the decoder GRU. Mask the padded source positions with $-\infty$ before the softmax.</p>`,
+done:'Higher accuracy than 6.2, especially on long inputs.',
+hints:['Shapes: s (B,H)→(B,1,H); h (B,S,H). W s + U h broadcasts to (B,S,H); then ·v gives (B,S).',
+R`<pre>e = (torch.tanh(self.W(s).unsqueeze(1) + self.U(H)) @ self.v).squeeze(-1)
+e = e.masked_fill(~mask, -1e9); a = e.softmax(-1)
+c = (a.unsqueeze(-1)*H).sum(1)</pre>`]},
+
+{id:'6.5',type:'fun',mins:30,title:'Attention heatmaps',np:[],
+body:R`<p>Plot α (target chars × source chars) for 4 examples. Watch the "2026" in the output stare straight at "2026" in the input. This is the loot of the whole quest.</p>`,
+done:'Heatmaps in README.'},
+
+{id:'6.6',type:'core',mins:45,title:'Attention in NumPy (forward)',np:['einsum','broadcasting'],guide:'attn',
+body:R`<p>Re-implement additive and dot-product attention, forward only, in NumPy, with masking. This cements the shapes before the Transformer.</p>`,
+done:'NumPy outputs match the torch module for the same weights.'},
+
+{id:'6.B',type:'boss',mins:45,title:'BOSS · Through the Fog',np:[],
+body:R`<p>Plot accuracy against input length, with and without attention. You have reproduced the core figure of the Bahdanau paper on your own task.</p>`,
+done:'Plot + one paragraph in README.'},
+]},
+
+/* ======================= ASGARD ======================= */
+{id:'asgard',name:'Asgard',rune:'ᛏ',color:'#f1d184',sub:'Act 7 · The golden hall · self-attention and your own GPT',
+lore:'Drop recurrence entirely. Every token looks at every other token in parallel. You will build a small GPT with your own hands.',
+quests:[
+{id:'7.1',type:'read',mins:30,title:'Scroll: 3Blue1Brown on attention',np:[],guide:'tfm',
+body:R`<p>Watch 3B1B's "Attention in transformers, step-by-step" (~26 min). Then skim Jay Alammar's Illustrated Transformer.</p>`,
+links:R`<a href="https://www.3blue1brown.com/lessons/attention" target="_blank">3B1B · Attention</a> <a href="https://jalammar.github.io/illustrated-transformer/" target="_blank">Illustrated Transformer</a>`,
+done:'You can explain Q, K, V with an analogy of your own.'},
+
+{id:'7.2',type:'core',mins:45,title:'Self-attention in NumPy',np:['einsum','triu','softmax'],guide:'tfm',
+body:R`<p>Forward pass of single-head causal self-attention on X (T, C).</p>
+$$\text{Attn}(Q,K,V)=\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V$$
+<p>Here $M$ has $-\infty$ above the diagonal (no peeking at the future).</p>`,
+done:'Rows of the attention matrix sum to 1, and the upper triangle is 0.',
+hints:[R`<pre>M = np.triu(np.ones((T,T)),1)*-1e9</pre>`]},
+
+{id:'7.3',type:'hard',mins:60,title:'Multi-head shape gymnastics',np:['reshape','transpose','einsum'],guide:'tfm',
+body:R`<p>Go from (B,T,C) to (B,h,T,d) with $C=h\cdot d$, run attention per head, then go back to (B,T,C). Do it twice, once with reshape+transpose and once with einsum, and assert they agree.</p>`,
+done:'Both versions give identical outputs.',
+hints:[R`<pre>q = (X@Wq).reshape(B,T,h,d).transpose(0,2,1,3)   # (B,h,T,d)
+att = q @ k.transpose(0,1,3,2) / np.sqrt(d)      # (B,h,T,T)
+out = (att@v).transpose(0,2,1,3).reshape(B,T,C)</pre>`]},
+
+{id:'7.4',type:'read',mins:60,title:'PAPER II · Attention Is All You Need (guided)',np:[],guide:'tfm',
+body:R`<p>Use the reading guide in the <b>Scrolls</b> tab. Read §3 closely (with Figure 1 open on the side) and skim the rest.</p>`,
+links:R`<a href="https://arxiv.org/abs/1706.03762" target="_blank">arXiv:1706.03762</a>`,
+done:'You can sketch Figure 1 (decoder side) from memory.'},
+
+{id:'7.5',type:'hard',mins:75,title:'Forge a Transformer block (Torch)',np:[],guide:'tfm',
+body:R`<p>Build your own <code>CausalSelfAttention</code> without using <code>nn.MultiheadAttention</code>, then a Block: pre-LayerNorm → attention → residual, then pre-LayerNorm → MLP(4C, GELU) → residual.</p>
+$$x\leftarrow x+\text{Attn}(\text{LN}(x)),\qquad x\leftarrow x+\text{MLP}(\text{LN}(x))$$`,
+done:'A random input passes through the block with the same shape in and out; causality test passes (changing token t+1 doesn\'t change output t).',
+hints:['Register the mask as a buffer: self.register_buffer("mask", torch.tril(torch.ones(T,T))).']},
+
+{id:'7.6',type:'fun',mins:60,title:'Mini-GPT speaks Shakespeare',np:[],
+body:R`<p>Token embeddings + learned positional embeddings → 4 blocks (C=256, 4 heads, context 128) → LN → Linear to vocab. Train on Tiny Shakespeare chars on a Colab GPU for ~15 min. Sample, then compare with your char-LSTM. Your own GPT, end to end.</p>`,
+done:'Val loss around 1.5 or lower; samples better than the LSTM\'s.'},
+
+{id:'7.7',type:'core',mins:60,title:'Word-level GPT on WikiText-2',np:[],
+body:R`<p>Point the same model at your WikiText-2 pipeline. Tie the output weights to the embeddings, add dropout, and use a warmup + cosine LR schedule.</p>`,
+done:'GPT row added to the Great LM Table.'},
+
+{id:'7.8',type:'core',mins:30,title:'Check against nn.MultiheadAttention',np:[],
+body:R`<p>Load your weights into <code>nn.MultiheadAttention</code> (packed <code>in_proj_weight</code> = [Wq;Wk;Wv]) and match the outputs. You now know exactly what the library does.</p>`,
+done:'Outputs agree to 1e-5.'},
+
+{id:'7.B',type:'boss',mins:60,title:'BOSS · The Allfather\'s Trial',np:[],
+body:R`<p>Finalize the Great LM Table: trigram → Bengio → LSTM → GPT on WikiText-2, with parameter count, training time and test PPL. Add your best samples. Write a half-page README reflection: what changed at each step, and why. This repo is now a portfolio piece.</p>`,
+done:'Repo polished and pinned on GitHub. December conquered.'},
+]},
+
+/* ======================= HELHEIM ======================= */
+{id:'hel',name:'Helheim',rune:'ᚺ',color:'#e0675f',sub:'Endgame · optional, for January or a fast December',
+lore:'For those who return from Asgard still hungry.',
+quests:[
+{id:'H.1',type:'opt',mins:90,title:'LoRA by hand',np:[],guide:'lora',
+body:R`<p>Wrap <code>nn.Linear</code>: freeze W and add $\Delta W=BA$ (rank 8, B initialized to zeros, scaled by $\alpha/r$). Inject it into the attention projections of DistilBERT and fine-tune on SST-2. Compare the trainable parameter count and accuracy against full fine-tuning (Project 9, Task 2).</p>`,
+done:'Accuracy within ~1–2% of full fine-tuning while training under 1% of the parameters.'},
+{id:'H.2',type:'opt',mins:180,title:'NumPy Transformer, backward pass',np:['einsum'],guide:'tfm',
+body:R`<p>Write LayerNorm backward and attention backward (softmax Jacobian), then gradcheck everything. Train a tiny NumPy GPT on 20k chars. The final proof of mastery.</p>`,
+done:'Gradcheck passes on a full block.'},
+{id:'H.3',type:'opt',mins:90,title:'BPE tokenizer from scratch',np:[],
+body:R`<p>Implement byte-pair encoding: count adjacent pairs, merge the most frequent, repeat. Train it on WikiText-2 and use it for your GPT instead of words.</p>`,
+done:'encode/decode round-trips; vocab of 4k merges.'},
+{id:'H.4',type:'opt',mins:180,title:'Pointer-generator summarizer',np:[],
+body:R`<p>Project 4, Task 2: seq2seq + attention + a copy mechanism + coverage, on SAMSum (small dialogues, so it is Colab-friendly).</p>`,
+done:'ROUGE scores vs a lead-3 baseline.'},
+]},
+];
+
+const GUIDE=[
+{id:'np',short:'NumPy path',sub:'Codex · Before you begin',title:'How NumPy fluency is earned here',
+body:R`<p>No NumPy bootcamp. Every quest is tagged with the NumPy skills it uses (the <code>np:</code> chips). Click a chip to jump to that pattern in the <b>NumPy</b> tab. By the end of Jötunheim you will have used every pattern you need for the Transformer.</p>
+<h3>The 5 habits</h3>
+<ul><li>Write the <b>shape</b> of every array as a comment: <code># (B,T,H)</code>.</li>
+<li>No Python loops over batch or vocab. Loops over <b>time</b> (RNNs) are fine.</li>
+<li>Use <code>keepdims=True</code> whenever you reduce and then broadcast back.</li>
+<li>Use float64 for gradchecks and float32 for training.</li>
+<li>When confused, test on a tiny array (B=2, T=3) and print everything.</li></ul>`,
+checks:[['Why keepdims=True when normalizing rows?','So the (V,) row sums become (V,1) and broadcast across columns instead of across rows.']]},
+
+{id:'lm',short:'Language models',sub:'Midgard · Vanaheim',title:'Language models & perplexity',
+body:R`<p>A language model assigns a probability to a sequence. Using the chain rule, that becomes next-token prediction:</p>
+$$P(w_1,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid w_{\lt t})$$
+<p>An <b>n-gram</b> model assumes only the last $n-1$ tokens matter. A <b>bigram</b> model keeps one token of context: a $V\times V$ table.</p>
+<h3>Perplexity</h3>
+$$\text{PPL}=\exp\Big(-\frac{1}{T}\sum_t \log P(w_t\mid w_{\lt t})\Big)$$
+<p>Read it as "the model is as confused as if it were choosing uniformly among PPL options". Lower is better. A uniform model has PPL $=V$.</p>
+<div class="pit">Perplexities are only comparable with the <b>same vocabulary and tokenization</b>. A char-level PPL of 4 and a word-level PPL of 120 are not comparable.</div>
+<h3>Train / val / test</h3>
+<p>Fit on train, tune hyperparameters (k, λ, lr) on val, and report test exactly once at the end.</p>`,
+checks:[['A model gives every val token probability 0.5. What is the PPL?','exp(-log 0.5) = 2.'],['Why does one unseen bigram make PPL infinite?','log 0 = -∞, so the average NLL is ∞.'],['Cross-entropy loss vs log-perplexity?','They are the same number (mean NLL); PPL = exp(loss).']]},
+
+{id:'smooth',short:'Smoothing',sub:'Vanaheim',title:'Smoothing: never say never',
+body:R`<p>Smoothing moves some probability mass from seen events to unseen ones.</p>
+<h3>Add-k (Laplace when k=1)</h3>
+$$P(w\mid h)=\frac{c(h,w)+k}{c(h)+kV}$$
+<p>Simple, but with $V=30\text{k}$ it gives away far too much mass. Tune $k$ small (0.001–0.1).</p>
+<h3>Linear interpolation</h3>
+$$\hat P(w\mid u,v)=\lambda_3 P(w\mid u,v)+\lambda_2 P(w\mid v)+\lambda_1 P(w)$$
+<p>Trust the trigram when it has data and fall back to shorter histories otherwise. Tune the λs on val.</p>
+<h3>Kneser–Ney (the idea only)</h3>
+<p>The unigram fallback should ask "<i>in how many different contexts does w appear?</i>", not "how frequent is w?". The classic example: "Francisco" is frequent, but almost only after "San", so it is a bad guess in a new context.</p>`,
+checks:[['Why does add-1 hurt with a big vocab?','Every unseen continuation gets +1, and there are ~V of them, so most of the mass goes to junk.'],['Why must λs sum to 1?','So the mixture is still a valid probability distribution.']]},
+
+{id:'backprop',short:'Backprop',sub:'Alfheim',title:'Backpropagation as local rules',
+body:R`<p>A network is a chain of functions. The chain rule says the gradient flowing into a node is <b>upstream gradient × local derivative</b>. Each layer only needs to know its own local rule.</p>
+<h3>The layer contract</h3>
+<pre>forward(x)    -> y        # cache whatever backward needs
+backward(dy)  -> dx       # also store grads of own params</pre>
+<p>Here <code>dy</code> means $\partial L/\partial y$, and it always has the same shape as $y$.</p>
+<h3>Linear layer</h3>
+$$Y=XW+b\quad\Rightarrow\quad dW=X^\top dY,\quad dX=dY\,W^\top,\quad db=\textstyle\sum_{\text{batch}} dY$$
+<p><b>Shape trick:</b> you can almost always derive matrix gradients by making the shapes fit. dW must be (in,out), and X is (B,in), dY is (B,out), so dW must be $X^\top dY$.</p>
+<h3>Gradient routing patterns</h3>
+<ul><li><b>add</b>: copies the gradient to both inputs</li>
+<li><b>multiply</b>: each input gets the gradient × the <i>other</i> input</li>
+<li><b>max / ReLU</b>: routes the gradient to the winner only</li>
+<li><b>a variable used twice</b>: gradients <b>add up</b> (that's why RNN weights accumulate)</li></ul>`,
+checks:[['Shape of db for a Linear with out=10 and B=32?','(10,), summed over the batch axis.'],['Why do RNN weight gradients use += across time?','The same W is used at every time step, so its gradient is the sum of the contributions.'],['What does backward return, and what does it store?','It returns dx (to pass down); it stores dW, db on the layer for the optimizer.']]},
+
+{id:'gradcheck',short:'Gradcheck',sub:'Alfheim',title:'Gradient checking: the never-stuck tool',
+body:R`<p>Central differences give a numerical gradient to compare against your analytic one:</p>
+$$\frac{\partial f}{\partial\theta_i}\approx\frac{f(\theta+h e_i)-f(\theta-h e_i)}{2h}$$
+<h3>Recipe for any layer</h3>
+<pre>R = random array shaped like output (fixed)
+f = lambda: (layer.forward(x) * R).sum()   # so dL/dy = R
+analytic: layer.forward(x); dx = layer.backward(R)
+compare dx, layer.dW against numeric</pre>
+<h3>Reading the relative error</h3>
+<table><tr><th>rel err</th><th>verdict</th></tr><tr><td>&lt; 1e-7</td><td>perfect</td></tr><tr><td>1e-7 to 1e-5</td><td>fine (with kinks like ReLU)</td></tr><tr><td>&gt; 1e-3</td><td>bug</td></tr></table>
+<div class="pit">Use float64, small sizes, and no dropout or randomness inside forward. ReLU right at 0 can give false alarms.</div>`,
+checks:[['Why the central difference instead of (f(θ+h)-f(θ))/h?','The error is O(h²) instead of O(h), so it is far more accurate.'],['Your dW is exactly 2× the numeric one. Likely bug?','Accumulating twice: += without zeroing between calls, or summing the batch twice.']]},
+
+{id:'softmax',short:'Softmax-CE',sub:'Alfheim',title:'Softmax + cross-entropy',
+body:R`<p>$$p_i=\frac{e^{z_i}}{\sum_j e^{z_j}},\qquad L=-\log p_y$$</p>
+<h3>Stability</h3>
+<p>Softmax is unchanged if you subtract a constant from every logit, so subtract the max. Even better, work in log space:</p>
+$$\log p_i=z_i-\max z-\log\sum_j e^{z_j-\max z}$$
+<h3>The beautiful gradient</h3>
+$$\frac{\partial L}{\partial z_i}=p_i-\mathbb{1}[i=y]$$
+<p>Averaged over a batch, divide by $B$. Intuition: push the correct logit up by $(1-p_y)$, and push every wrong logit down by its own probability.</p>`,
+checks:[['Loss with uniform logits over V classes?','log V.'],['Why fuse softmax and CE into one function?','The combined gradient is simpler and numerically stable; a separate softmax Jacobian is (V×V).']]},
+
+{id:'optim',short:'Optimizers',sub:'Alfheim',title:'SGD, Momentum, Adam',
+body:R`<p><b>SGD:</b> $\theta\leftarrow\theta-\eta g$. <b>Momentum:</b> keep a velocity $v\leftarrow\mu v+g$, then step by $v$. This smooths zig-zags.</p>
+<h3>Adam</h3>
+$$m\leftarrow\beta_1m+(1-\beta_1)g,\quad v\leftarrow\beta_2v+(1-\beta_2)g^2$$
+$$\hat m=\frac{m}{1-\beta_1^t},\quad \hat v=\frac{v}{1-\beta_2^t},\quad \theta\leftarrow\theta-\eta\frac{\hat m}{\sqrt{\hat v}+\epsilon}$$
+<p>Defaults: $\eta=10^{-3},\ \beta_1=0.9,\ \beta_2=0.999,\ \epsilon=10^{-8}$. Adam gives each parameter its own step size.</p>
+<div class="pit"><code>p = p - lr*g</code> rebinds the name to a new array; the layer still holds the old one. Always update in place: <code>p -= lr*g</code>.</div>`,
+checks:[['What happens without bias correction at t=1?','m ≈ 0.1g and v ≈ 0.001g², so the first steps are badly scaled.'],['A first-aid tip when loss explodes?','Lower lr 3–10×, add gradient clipping, check the init scale.']]},
+
+{id:'torch',short:'Torch mapping',sub:'Every realm, second pass',title:'From your forge to Torch',
+body:R`<table><tr><th>Your forge</th><th>Torch</th></tr>
+<tr><td>Linear (W: in×out)</td><td><code>nn.Linear</code> (weight: <b>out×in</b>)</td></tr>
+<tr><td>Embedding + add.at backward</td><td><code>nn.Embedding</code></td></tr>
+<tr><td>softmax_ce(logits,y)</td><td><code>F.cross_entropy(logits,y)</code> (takes raw logits!)</td></tr>
+<tr><td>layer.backward()</td><td><code>loss.backward()</code> (autograd)</td></tr>
+<tr><td>Adam([(p,g)...])</td><td><code>torch.optim.Adam(model.parameters())</code></td></tr>
+<tr><td>gradient clipping by hand</td><td><code>nn.utils.clip_grad_norm_(params, 5)</code></td></tr></table>
+<h3>The training loop you'll reuse</h3>
+<pre>for xb,yb in loader:
+    xb,yb = xb.to(dev), yb.to(dev)
+    loss = F.cross_entropy(model(xb).view(-1,V), yb.view(-1))
+    opt.zero_grad(); loss.backward()
+    nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()</pre>
+<div class="pit">Forgetting <code>opt.zero_grad()</code> means gradients accumulate across steps. Forgetting <code>model.eval()</code> + <code>torch.no_grad()</code> means dropout stays on during evaluation.</div>`,
+checks:[['Does F.cross_entropy want probabilities or logits?','Raw logits; it applies log-softmax internally.'],['Why .view(-1,V) for sequence outputs?','cross_entropy expects (N, C), so flatten batch×time into N.']]},
+
+{id:'embed',short:'Embeddings',sub:'Vanaheim · Svartalfheim',title:'Word vectors',
+body:R`<p>An embedding is a lookup table $E\in\mathbb{R}^{V\times d}$, which is the same as multiplying a one-hot vector by $E$, only cheaper. Its gradient is a <b>scatter-add</b> into the rows that were used.</p>
+<h3>Distributional hypothesis</h3>
+<p>Words in similar contexts have similar meanings. There are two routes:</p>
+<ul><li><b>Count-based:</b> co-occurrence → PPMI → SVD</li>
+<li><b>Predictive:</b> word2vec (train a classifier, keep its weights)</li></ul>
+$$\text{PMI}(w,c)=\log\frac{P(w,c)}{P(w)P(c)}$$
+<p>PMI &gt; 0 means w and c appear together more often than chance. Negative values are noisy, so clip them: PPMI.</p>
+<h3>Cosine similarity</h3>
+$$\cos(a,b)=\frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}$$
+<p>Normalize all rows once, and then nearest neighbours are a single matmul.</p>`,
+checks:[['Why does embedding backward need np.add.at?','Repeated indices in a batch must accumulate; plain fancy assignment keeps only the last write.'],['What does a PMI of 0 mean?','w and c co-occur exactly as often as independence predicts.']]},
+
+{id:'nlm',short:'Bengio NLM',sub:'Vanaheim',title:'Neural language model (Bengio 2003)',
+body:R`<p>The first neural LM: embed the context words, concatenate them, pass through a hidden layer, then softmax over the vocab.</p>
+$$x=[e_{w_{t-3}};e_{w_{t-2}};e_{w_{t-1}}],\quad h=\tanh(xW_1+b_1),\quad P(w_t)=\text{softmax}(hW_2+b_2)$$
+<h3>Why it beats n-grams</h3>
+<p>If "the cat sat" was seen, then "the dog sat" gets probability too, because cat ≈ dog in embedding space. Counts cannot generalize like that.</p>
+<h3>Shapes (B=batch, n=3, d=64, H=256)</h3>
+<p>idx (B,3) → emb (B,3,64) → reshape (B,192) → h (B,256) → logits (B,V)</p>
+<div class="pit">In backward, reshape the gradient (B,192) back to (B,3,64) before passing it to the Embedding.</div>`,
+checks:[['Where does almost all the compute go?','The output layer H×V, since V is huge. That is why you cap V at 10k in NumPy.'],['Fixed context is still a limit. What fixes it?','RNNs (unbounded context), then attention.']]},
+
+{id:'w2v',short:'word2vec',sub:'Svartalfheim',title:'Skip-gram with negative sampling',
+body:R`<p>Task: given a center word $c$, tell real context words apart from random ones. Each word has two vectors: $v$ (as center) and $u$ (as context).</p>
+$$L=-\log\sigma(u_o^\top v_c)-\sum_{j=1}^{k}\log\sigma(-u_{n_j}^\top v_c)$$
+<h3>Gradients (with $s=\sigma(\cdot)$)</h3>
+$$\frac{\partial L}{\partial v_c}=(s_o-1)u_o+\sum_j s_j\,u_{n_j},\qquad \frac{\partial L}{\partial u_o}=(s_o-1)v_c,\qquad \frac{\partial L}{\partial u_{n_j}}=s_j\,v_c$$
+<p>Draw negatives from $P(w)^{0.75}$, which boosts rare words a little. Use $k=5$ negatives.</p>`,
+checks:[['Why not a full softmax over V?','It costs O(V) per pair; negative sampling costs O(k).'],['Which matrix do you keep as the embeddings?','Usually the center vectors V (or V+U).']]},
+
+{id:'rnn',short:'RNN & BPTT',sub:'Jötunheim',title:'Recurrent networks and BPTT',
+body:R`<p>$$h_t=\tanh(x_tW_x+h_{t-1}W_h+b),\qquad y_t=h_tW_y$$</p>
+<p>The same weights are used at every step, and the hidden state $h$ is the memory.</p>
+<h3>BPTT</h3>
+<p>Unroll the network over time and backprop through the whole chain. The gradient into $h_t$ comes from two places:</p>
+$$\frac{\partial L}{\partial h_t}=\underbrace{\frac{\partial L_t}{\partial h_t}}_{\text{output at }t}+\underbrace{\frac{\partial L}{\partial h_{t+1}}\frac{\partial h_{t+1}}{\partial h_t}}_{\text{from the future}}$$
+<h3>Vanishing / exploding</h3>
+<p>Going back $k$ steps multiplies the gradient by roughly $(W_h^\top\,\text{diag}(\tanh'))^k$. If the largest singular value is below 1 the gradient vanishes; above 1 it explodes. Clipping fixes explosion. Vanishing needs a better architecture: the LSTM.</p>
+<h3>Truncated BPTT</h3>
+<p>Backprop only through chunks of length 25, but carry the hidden state <i>value</i> across chunks (detach it in torch).</p>`,
+checks:[['Why .detach() the hidden state between chunks in torch?','Otherwise the graph grows forever and backprop runs through the entire history.'],['Clipping fixes which problem?','Exploding gradients, not vanishing ones.']]},
+
+{id:'lstm',short:'LSTM',sub:'Jötunheim',title:'LSTM: gated memory',
+body:R`<p>The key idea is the cell state $c$: a conveyor belt updated <b>additively</b>, so gradients can flow far back.</p>
+$$i=\sigma(\cdot),\ f=\sigma(\cdot),\ o=\sigma(\cdot),\ g=\tanh(\cdot)\quad\text{(all from one matmul of }[x_t;h_{t-1}])$$
+$$c_t=f\odot c_{t-1}+i\odot g,\qquad h_t=o\odot\tanh(c_t)$$
+<ul><li><b>f</b> forget: how much old memory to keep</li><li><b>i</b> input: how much new info to write</li><li><b>g</b> candidate: what to write</li><li><b>o</b> output: what to reveal</li></ul>
+<h3>Backward cheat-sheet</h3>
+<pre>dc_total = dc_next + dh * o * (1 - tanh(c)^2)
+do = dh * tanh(c)
+di = dc_total * g ;  dg = dc_total * i ;  df = dc_total * c_prev
+dc_prev = dc_total * f
+pre-acts: di*i(1-i), df*f(1-f), dg*(1-g^2), do*o(1-o)</pre>
+<p>Since $\partial c_t/\partial c_{t-1}=f$, with $f\approx1$ the gradient passes through almost untouched. That is the whole trick.</p>`,
+checks:[['Why init the forget-gate bias to 1?','σ(1)≈0.73, so the cell remembers by default early in training.'],['Torch gate order in weight_ih?','i, f, g, o.']]},
+
+{id:'hmm',short:'HMM & Viterbi',sub:'Muspelheim',title:'HMM tagging and Viterbi',
+body:R`<p>Tags are hidden states and words are observations. The HMM picks the tag sequence that maximizes</p>
+$$P(t_{1:T},w_{1:T})=\pi_{t_1}\prod_{k}A_{t_{k-1}t_k}\prod_k B_{t_k}(w_k)$$
+<h3>Viterbi (DP in log space)</h3>
+$$\delta_1(j)=\log\pi_j+\log B_j(w_1),\qquad \delta_k(j)=\max_i[\delta_{k-1}(i)+\log A_{ij}]+\log B_j(w_k)$$
+<p>Store the argmax backpointers, then backtrack from $\arg\max_j\delta_T(j)$. Cost: $O(T\cdot K^2)$ instead of $K^T$.</p>
+<h3>Forward algorithm (for the CRF)</h3>
+<p>The same recursion with <b>logsumexp</b> in place of max. It gives the total probability (the partition function) instead of the single best path.</p>`,
+checks:[['Why log space?','Products of many small probabilities underflow to 0.'],['Viterbi vs forward: one-word difference?','max vs logsumexp.']]},
+
+{id:'attn',short:'Attention',sub:'Niflheim',title:'Seq2seq and attention',
+body:R`<p><b>The bottleneck:</b> a plain encoder squeezes the whole source into one vector, so accuracy collapses on long inputs.</p>
+<p><b>Attention:</b> at each output step, compute a soft weighting over all encoder states.</p>
+$$e_{tj}=\text{score}(s_{t-1},h_j),\qquad \alpha_{tj}=\text{softmax}_j(e_{tj}),\qquad c_t=\sum_j\alpha_{tj}h_j$$
+<h3>Score functions</h3>
+<table><tr><th>Name</th><th>score(s,h)</th></tr><tr><td>Additive (Bahdanau)</td><td>$v^\top\tanh(Ws+Uh)$</td></tr><tr><td>Dot (Luong)</td><td>$s^\top h$</td></tr><tr><td>Scaled dot (Transformer)</td><td>$q^\top k/\sqrt{d}$</td></tr></table>
+<h3>Masking</h3>
+<p>Set the scores of padded positions to $-\infty$ (in practice $-10^9$) <b>before</b> the softmax, so they get zero weight.</p>
+<div class="pit">Teacher forcing at train time vs your own predictions at test time creates a mismatch. Watch the val accuracy decoded greedily, not the val loss.</div>`,
+checks:[['What do the α for one output step sum to?','1, because they come from a softmax over source positions.'],['Why does attention help long inputs?','The decoder reads directly from every encoder state; nothing is squeezed into one vector.']]},
+
+{id:'tfm',short:'Transformer',sub:'Asgard',title:'Self-attention and the Transformer',
+body:R`<p>Each token makes a query, a key and a value: $Q=XW_Q,\ K=XW_K,\ V=XW_V$.</p>
+$$\text{Attention}(Q,K,V)=\text{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}+M\Big)V$$
+<ul><li><b>÷√d</b>: keeps the dot products from growing with dimension, so the softmax doesn't saturate.</li>
+<li><b>M (causal mask)</b>: $-\infty$ above the diagonal, so a GPT cannot see the future.</li>
+<li><b>Multi-head</b>: split C into h heads of size d=C/h so different heads can learn different relations.</li></ul>
+<h3>GPT block (pre-norm)</h3>
+$$x\leftarrow x+\text{MHA}(\text{LN}(x)),\qquad x\leftarrow x+\text{MLP}(\text{LN}(x))$$
+<p>Here MLP is Linear(C→4C) → GELU → Linear(4C→C). The residuals are a gradient highway, like the LSTM's cell state.</p>
+<h3>Positions</h3>
+<p>Attention is order-blind, so add a position embedding (learned, or sinusoidal as in the paper).</p>
+<h3>Shapes</h3>
+<p>(B,T,C) → q,k,v (B,h,T,d) → scores (B,h,T,T) → out (B,h,T,d) → (B,T,C)</p>`,
+checks:[['Cost of attention in sequence length?','O(T²): the T×T score matrix.'],['Why is a Transformer faster to train than an LSTM?','All positions are computed in parallel; there is no sequential loop over time.'],['What breaks if you forget the causal mask?','Training loss looks amazing (it copies the future), but generation is garbage.']]},
+
+{id:'lora',short:'LoRA',sub:'Helheim',title:'LoRA in one picture',
+body:R`<p>Freeze the pretrained $W$ and learn a low-rank update instead:</p>
+$$h=xW+\frac{\alpha}{r}\,xAB,\qquad A\in\mathbb{R}^{d\times r},\ B\in\mathbb{R}^{r\times d}$$
+<p>Initialize $B=0$ so training starts exactly at the pretrained model. That is $2dr$ trainable numbers instead of $d^2$: for $d=768, r=8$, about 2% of one matrix.</p>`,
+checks:[['Why initialize B to zero?','So the initial ΔW = 0 and the model starts identical to the pretrained one.']]},
+];
+
+const NUMPY=[
+{id:'basics',short:'Basics',sub:'NumPy · 1',title:'Arrays, dtypes, randomness',
+intro:'The building blocks. Most of these show up in the very first quests.',
+items:[
+['Make arrays','From a Python list, or pre-filled with zeros, ones or a constant.',
+`a = np.array([3, 1, 2], dtype=np.int64)
+N = np.zeros((V, V))
+mask = np.full((T, T), -1e9)`],
+['Inspect an array','The first thing to print when something breaks.',
+`a.shape, a.dtype, a.ndim`],
+['Seeded randomness','Always create a generator with a seed so runs are reproducible.',
+`rng = np.random.default_rng(0)
+W = rng.normal(0, 0.02, (in_dim, out_dim))
+idx = rng.integers(0, V, size=B)`],
+['Sample by probability','Pick one index where index i has probability p[i]. Used for text generation.',
+`next_id = rng.choice(V, p=probs)`],
+['Elementwise math','ufuncs apply to every element. np.where is an elementwise if/else.',
+`relu = np.where(z > 0, z, 0)
+sig = 1 / (1 + np.exp(-x))
+x = np.clip(x, -5, 5)`],
+['Copy vs view','Slices share memory with the original. Copy when you need independence.',
+`b = a[:3]        # view: editing b edits a
+c = a.copy()     # independent`],
+['NumPy ↔ Torch','The bridge shares memory, so changes show up on both sides.',
+`t = torch.from_numpy(a)
+a2 = t.numpy()`],
+],
+pit:R`Gradcheck nudges parameters in place. Keep a <code>.copy()</code> of the originals, or a slice view will silently change too.`,
+checks:[['Sigmoid in one line?','1 / (1 + np.exp(-x))'],['Token list → id array?','np.array([stoi.get(w, UNK) for w in tokens])']]},
+
+{id:'shapes',short:'Shapes',sub:'NumPy · 2',title:'Reshape, transpose, stack, split',
+intro:'Most bugs are shape bugs. These moves rearrange the same data without copying (usually).',
+items:[
+['Reshape','Same data, new shape. -1 means "work it out".',
+`h = emb.reshape(B, n * d)     # (B,n,d) -> (B,n*d)
+flat = logits.reshape(-1, V)  # (B,T,V) -> (B*T,V)`],
+['Transpose / swap axes','Reorder axes. The multi-head split is reshape + transpose.',
+`q = q.reshape(B, T, h, d).transpose(0, 2, 1, 3)   # (B,h,T,d)
+Wt = W.T`],
+['Add an axis','None inserts a size-1 axis so broadcasting lines up.',
+`col = x[:, None]   # (N,) -> (N,1)
+row = x[None, :]   # (N,) -> (1,N)`],
+['Stack vs concatenate','stack makes a NEW axis; concatenate joins along an EXISTING one.',
+`pairs = np.stack([a, b], axis=1)         # (N,),(N,) -> (N,2)
+xh = np.concatenate([x, h], axis=1)      # (B,D),(B,H) -> (B,D+H)`],
+['Split','Cut one array into equal parts. Perfect for LSTM gates.',
+`i, f, g, o = np.split(z, 4, axis=1)`],
+['Context windows, no loops','Build all n-word contexts at once by stacking shifted slices.',
+`X = np.stack([ids[i:N - n + i] for i in range(n)], axis=1)   # (N-n, n)
+Y = ids[n:]`],
+['Causal mask','Ones strictly above the diagonal mark the "future".',
+`M = np.triu(np.ones((T, T)), k=1) * -1e9`],
+],
+checks:[['stack vs concatenate?','stack creates a new axis; concatenate joins along an existing one.'],['Why can reshape after transpose be slow?','The data is no longer contiguous, so NumPy copies (torch makes you call .contiguous()).']]},
+
+{id:'axis',short:'Axis & keepdims',sub:'NumPy · 3',title:'Reductions along axes',
+intro:'Mental model: axis=k means "this axis disappears".',
+items:[
+['Sum over the batch','Collapse rows. This is exactly the bias gradient.',
+`db = dout.sum(axis=0)        # (B,H) -> (H,)`],
+['Keep the axis for broadcasting','keepdims leaves a size-1 axis so you can divide back.',
+`P = N / N.sum(axis=1, keepdims=True)   # each row sums to 1`],
+['Max, argmax, accuracy','argmax gives the index of the largest value.',
+`pred = logits.argmax(axis=1)
+acc = (pred == y).mean()`],
+['Top-k','Sort descending and take the first k indices.',
+`top5 = np.argsort(-sims)[:5]`],
+['Cosine similarity to every word','Normalize the rows once, then one matmul.',
+`En = E / np.linalg.norm(E, axis=1, keepdims=True)
+sims = En @ En[w]`],
+],
+checks:[['Row-normalize a count matrix?','N / N.sum(1, keepdims=True)'],['Shape of X.sum(axis=1) for X of shape (4,5)?','(4,): axis 1 (size 5) disappears.']]},
+
+{id:'broadcasting',short:'Broadcasting',sub:'NumPy · 4',title:'Broadcasting',
+intro:'Align shapes from the right. Two dimensions fit if they are equal or one of them is 1.',
+items:[
+['Bias add','(B,H) + (H,) works because H matches H.',
+`y = x @ W + b`],
+['Viterbi step','A column + a matrix gives every (from, to) score at once.',
+`scores = delta[:, None] + logA     # (K,1)+(K,K) -> (K,K)`],
+['Additive attention','Broadcast the decoder state across every source position.',
+`e = np.tanh(s[:, None, :] @ W + H @ U)   # (B,1,H)+(B,S,H)`],
+['Grids for plots','meshgrid builds the coordinates for decision-boundary plots.',
+`xx, yy = np.meshgrid(np.linspace(-1, 1, 200), np.linspace(-1, 1, 200))`],
+],
+pit:R`A silent bug: <code>(N,) - (N,1)</code> broadcasts to <b>(N,N)</b>. Print the shape whenever a 1-D array meets a column.`,
+links:R`<a href="https://numpy.org/doc/stable/user/basics.broadcasting.html" target="_blank">NumPy docs · Broadcasting</a>`,
+checks:[['Shape of np.zeros(3) + np.zeros((4,1))?','(4,3).']]},
+
+{id:'indexing',short:'Fancy indexing',sub:'NumPy · 5',title:'Fancy indexing & np.add.at',
+intro:'Index with arrays of integers to grab many entries at once. Used in every embedding and loss.',
+items:[
+['Embedding lookup','Any shape of indices in, that shape + (d,) out.',
+`emb = E[idx]       # idx (B,T) -> emb (B,T,d)`],
+['Pick one entry per row','The correct-class log-probability for each example.',
+`picked = logp[np.arange(B), y]     # (B,)`],
+['Many pairs at once','All bigram probabilities of a sequence in one line.',
+`probs = P[ids[:-1], ids[1:]]`],
+['Accumulating add','np.add.at adds once per occurrence, even when indices repeat.',
+`np.add.at(N, (ids[:-1], ids[1:]), 1)    # bigram counts
+np.add.at(dE, idx, dout)                 # embedding backward`],
+],
+pit:R`<code>dE[idx] += dout</code> keeps only <b>one</b> contribution per repeated index. This is the classic embedding-gradient bug; use <code>np.add.at</code>.`,
+checks:[['Gradient of loss = -mean(logp[arange(B), y])?','Zeros everywhere, with -1/B at positions [arange(B), y].']]},
+
+{id:'matmul',short:'matmul & einsum',sub:'NumPy · 6',title:'Matrix products and einsum',
+intro:'@ handles batches automatically. einsum writes any product the way the math reads.',
+items:[
+['Batched matmul','@ multiplies the last two axes and batches over the rest.',
+`scores = q @ k.transpose(0, 1, 3, 2)   # (B,h,T,d)@(B,h,d,T) -> (B,h,T,T)`],
+['einsum basics','Letters that vanish from the output get summed.',
+`Y = np.einsum('bi,io->bo', X, W)       # X @ W
+outer = np.einsum('i,j->ij', a, b)`],
+['Batch dot with k vectors','Negative-sampling scores in one line.',
+`neg = np.einsum('bd,bkd->bk', v_c, U[negs])`],
+['Attention scores','The same as the @ version above, but it reads like the paper.',
+`scores = np.einsum('bhtd,bhsd->bhts', q, k) / np.sqrt(d)`],
+],
+checks:[['einsum for X.T @ dY?','np.einsum("bi,bo->io", X, dY)']]},
+
+{id:'stable',short:'Stable math',sub:'NumPy · 7',title:'Numerically stable softmax & logsumexp',
+intro:'exp() overflows fast. Shift by the max first; the answer does not change.',
+items:[
+['Log-softmax','Use this inside every cross-entropy.',
+`def log_softmax(z):
+    z = z - z.max(axis=-1, keepdims=True)
+    return z - np.log(np.exp(z).sum(axis=-1, keepdims=True))`],
+['logsumexp','The "soft max". Used by the CRF forward algorithm.',
+`def logsumexp(a, axis):
+    m = a.max(axis, keepdims=True)
+    return (m + np.log(np.exp(a - m).sum(axis, keepdims=True))).squeeze(axis)`],
+],
+checks:[['Why subtract the max?','exp of a large number overflows; the shift cancels in the ratio.']]},
+
+{id:'inplace',short:'In-place & loops',sub:'NumPy · 8',title:'In-place updates and index iteration',
+items:[
+['In-place update','The optimizer and the layer must share the same array.',
+`p -= lr * g        # correct: modifies the array the layer holds
+p = p - lr * g     # wrong: makes a new array, the layer never sees it`],
+['Visit every index','Used by the gradient checker.',
+`it = np.nditer(W, flags=['multi_index'])
+while not it.finished:
+    i = it.multi_index
+    it.iternext()`],
+],
+checks:[['Why does in-place matter for optimizers?','The optimizer holds references to the layer arrays; rebinding breaks the link.']]},
+
+{id:'linalg',short:'Linalg & sparse',sub:'NumPy · 9',title:'SVD and sparse matrices',
+items:[
+['Dense SVD','Fine for small matrices.',
+`U, S, Vt = np.linalg.svd(M, full_matrices=False)`],
+['Sparse + top-k SVD','For a 10k × 10k co-occurrence matrix.',
+`from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import svds
+C = coo_matrix((vals, (rows, cols)), shape=(V, V)).tocsr()
+U, S, Vt = svds(C.astype(float), k=100)
+emb = U * np.sqrt(S)`],
+],
+checks:[['Why svds instead of np.linalg.svd?','A full SVD is O(n³) and dense; svds finds only the top k on sparse data.']]},
+];
+const NPMAP={arrays:'basics',unique:'basics',random:'basics',copy:'basics',elementwise:'basics',where:'basics',log:'basics',clip:'basics',sigmoid:'basics',fromnumpy:'basics',Countertoarray:'basics',
+shapes:'shapes',reshape:'shapes',transpose:'shapes',stack:'shapes',concatenate:'shapes',split:'shapes',triu:'shapes',
+axis:'axis',keepdims:'axis',norm:'axis',argmax:'axis',argsort:'axis',
+broadcasting:'broadcasting',meshgrid:'broadcasting',
+fancyindex:'indexing',addat:'indexing',matmul:'matmul',einsum:'matmul',
+logsumexp:'stable',softmax:'stable',inplace:'inplace',nditer:'inplace',svd:'linalg',sparse:'linalg'};
+
+const LOOKUP=[
+{id:'grads',short:'Gradients',sub:'Lookup',title:'Gradient table',
+body:R`<div class="tblwrap"><table>
+<tr><th>Op</th><th>Forward</th><th>Backward (given dy)</th></tr>
+<tr><td>Linear</td><td>$y=xW+b$</td><td>$dW=x^\top dy,\ dx=dy\,W^\top,\ db=\sum dy$</td></tr>
+<tr><td>ReLU</td><td>$\max(0,x)$</td><td>$dx=dy\cdot\mathbb{1}[x>0]$</td></tr>
+<tr><td>Tanh</td><td>$y=\tanh x$</td><td>$dx=dy(1-y^2)$</td></tr>
+<tr><td>Sigmoid</td><td>$y=\sigma(x)$</td><td>$dx=dy\,y(1-y)$</td></tr>
+<tr><td>Softmax-CE</td><td>$-\log p_y$</td><td>$dz=(p-\text{onehot})/B$</td></tr>
+<tr><td>Embedding</td><td>$y=E[i]$</td><td>add.at(dE, i, dy)</td></tr>
+<tr><td>Add</td><td>$y=a+b$</td><td>$da=dy,\ db=dy$ (sum over broadcast axes)</td></tr>
+<tr><td>Mul</td><td>$y=a\odot b$</td><td>$da=dy\odot b,\ db=dy\odot a$</td></tr>
+<tr><td>Concat</td><td>$[a;b]$</td><td>split dy</td></tr>
+<tr><td>Reshape</td><td></td><td>reshape dy back</td></tr>
+<tr><td>Sum (axis)</td><td>$y=\sum_k x$</td><td>broadcast dy back</td></tr>
+<tr><td>MSE</td><td>$\frac1N\sum(y-t)^2$</td><td>$\frac{2}{N}(y-t)$</td></tr>
+<tr><td>Softmax (alone)</td><td>$p$</td><td>$dz=p\odot(dp-\sum p\odot dp)$</td></tr>
+<tr><td>LayerNorm</td><td>$\hat x=(x-\mu)/\sigma$</td><td>$dx=\frac{1}{\sigma}\big(d\hat x-\overline{d\hat x}-\hat x\,\overline{d\hat x\odot\hat x}\big)$</td></tr>
+</table></div><p>Overlines mean the mean over the feature axis.</p>`},
+
+{id:'shapes',short:'Shape atlas',sub:'Lookup',title:'Shape atlas',
+body:R`<div class="tblwrap"><table><tr><th>Model</th><th>Flow</th></tr>
+<tr><td>Bigram</td><td>idx (B,) → P[idx] (B,V)</td></tr>
+<tr><td>Bengio NLM</td><td>(B,n) → (B,n,d) → (B,nd) → (B,H) → (B,V)</td></tr>
+<tr><td>SGNS</td><td>c (B,), o (B,), neg (B,k) → scores (B,), (B,k)</td></tr>
+<tr><td>RNN/LSTM</td><td>(B,T) → (B,T,D) → (B,T,H) → (B,T,V)</td></tr>
+<tr><td>BiLSTM tagger</td><td>(B,T) → (B,T,2H) → (B,T,K)</td></tr>
+<tr><td>Additive attn</td><td>s (B,H), h (B,S,H) → e (B,S) → c (B,H)</td></tr>
+<tr><td>MHA</td><td>(B,T,C) → (B,h,T,d) → (B,h,T,T) → (B,T,C)</td></tr></table></div>`},
+
+{id:'debug',short:'Debug ritual',sub:'Lookup',title:'When training goes wrong',
+body:R`<ol>
+<li><b>Overfit one batch.</b> If loss doesn't go near 0 on 32 examples, it's a bug, not a hyperparameter problem.</li>
+<li><b>Check the initial loss</b> ≈ $\log V$. If it's much higher, the init is too large.</li>
+<li><b>Gradcheck</b> the newest layer on tiny sizes.</li>
+<li><b>Loss is NaN:</b> lower the lr, clip gradients, use a stable softmax, check for log(0).</li>
+<li><b>Loss flat:</b> lr too low, dead ReLUs, forgot <code>zero_grad</code> or the update step.</li>
+<li><b>Val ≫ train:</b> overfitting, so add dropout or weight decay, or use more data.</li>
+<li><b>Print shapes</b> at every line of forward.</li></ol>`},
+
+{id:'hyper',short:'Starter hparams',sub:'Lookup',title:'Starting hyperparameters',
+body:R`<div class="tblwrap"><table><tr><th>Model</th><th>Suggested start</th></tr>
+<tr><td>MLP / Bengio</td><td>Adam 1e-3, batch 256–512, d=64, H=256</td></tr>
+<tr><td>Char-RNN</td><td>H=256, seq 25, Adam 2e-3, clip 5</td></tr>
+<tr><td>LSTM LM (word)</td><td>emb=hid=400–650, 2 layers, dropout 0.3–0.5, tie weights, clip 0.25–1</td></tr>
+<tr><td>SGNS</td><td>d=100, window 5, k=5, lr 0.025 (SGD) or Adam 1e-3</td></tr>
+<tr><td>Mini-GPT (char)</td><td>C=256, 4 layers, 4 heads, T=128, AdamW 3e-4, dropout 0.1</td></tr></table></div>`},
+
+{id:'colab',short:'Colab',sub:'Lookup',title:'Colab survival kit',
+body:R`<ul><li>Runtime → Change runtime type → T4 GPU. Check with <code>torch.cuda.is_available()</code>.</li>
+<li>Mount Drive for checkpoints: <code>from google.colab import drive; drive.mount('/content/drive')</code>.</li>
+<li>Save <code>torch.save(model.state_dict(), path)</code> every epoch. Sessions die.</li>
+<li>Use <code>%%time</code> on a cell to measure speed.</li>
+<li>Use <code>tqdm</code> for progress bars.</li></ul>`},
+];
+
+const PAPERS=[
+{id:'bahdanau',sub:'Paper I · Niflheim · ~45 min',title:'Neural Machine Translation by Jointly Learning to Align and Translate',
+body:R`<p><b>Bahdanau, Cho, Bengio (2014)</b> · <a href="https://arxiv.org/abs/1409.0473" target="_blank">arXiv:1409.0473</a></p>
+<p><b>Why this paper:</b> it introduced attention. It is short, has few equations, and has great figures.</p>
+<h3>Reading path</h3>
+<table><tr><th>Section</th><th>Do</th></tr>
+<tr><td>Abstract + §1</td><td>Read. Note the "fixed-length vector" complaint.</td></tr>
+<tr><td>§2 Background</td><td>Skim. It is the plain encoder–decoder you build in 6.2.</td></tr>
+<tr><td>§3.1 Decoder</td><td><b>Read closely.</b> Equations 4–6 are the whole idea.</td></tr>
+<tr><td>§3.2 Bidirectional encoder</td><td>Skim (it's just a BiRNN).</td></tr>
+<tr><td>§4–5</td><td>Look at Figure 2 (BLEU vs length) and Figure 3 (alignment heatmaps).</td></tr>
+<tr><td>Appendix</td><td>Skip.</td></tr></table>
+<h3>Questions to answer while reading</h3>
+<ul><li>What are the inputs and the output of the "alignment model" $a$?</li><li>Why does Figure 2's RNNsearch line stay flat while RNNenc drops?</li></ul>`},
+
+{id:'vaswani',sub:'Paper II · Asgard · ~60 min',title:'Attention Is All You Need',
+body:R`<p><b>Vaswani et al. (2017)</b> · <a href="https://arxiv.org/abs/1706.03762" target="_blank">arXiv:1706.03762</a></p>
+<p><b>Why this paper:</b> it is the architecture behind every modern LLM. It is clearly written, and the math is just matrix products.</p>
+<h3>Reading path</h3>
+<table><tr><th>Section</th><th>Do</th></tr>
+<tr><td>Abstract + §1–2</td><td>Read quickly.</td></tr>
+<tr><td>Figure 1</td><td>Keep it open the whole time. You only need the right half (the decoder) for GPT.</td></tr>
+<tr><td>§3.2 Attention</td><td><b>Read closely.</b> Equation 1, Figure 2, and the footnote on why they divide by √d.</td></tr>
+<tr><td>§3.3–3.5</td><td>Read: FFN, embeddings, positional encoding.</td></tr>
+<tr><td>§4 Why self-attention</td><td>Read Table 1 only.</td></tr>
+<tr><td>§5–6</td><td>Skim (training details, results).</td></tr></table>
+<h3>Questions to answer while reading</h3>
+<ul><li>Why is multi-head better than one big head?</li><li>Where does the decoder use masking, and why?</li><li>What does Table 1 say about path length vs RNNs?</li></ul>`},
+
+{id:'scrolls',sub:'Short scrolls · under 30 min each',title:'Blogs & videos (no papers needed)',
+body:R`<ul>
+<li><a href="https://www.3blue1brown.com/lessons/backpropagation" target="_blank">3Blue1Brown · Backpropagation</a> (Alfheim)</li>
+<li><a href="https://cs231n.github.io/optimization-2/" target="_blank">CS231n · Backprop intuition</a> (Alfheim)</li>
+<li><a href="https://jalammar.github.io/illustrated-word2vec/" target="_blank">Jay Alammar · Illustrated word2vec</a> (Svartalfheim)</li>
+<li><a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/" target="_blank">Karpathy · Unreasonable Effectiveness of RNNs</a> (Jötunheim)</li>
+<li><a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/" target="_blank">Colah · Understanding LSTMs</a> (Jötunheim)</li>
+<li><a href="https://www.3blue1brown.com/lessons/attention" target="_blank">3Blue1Brown · Attention in transformers</a> (Asgard)</li>
+<li><a href="https://jalammar.github.io/illustrated-transformer/" target="_blank">Jay Alammar · Illustrated Transformer</a> (Asgard)</li>
+</ul>
+<p>Optional: LoRA (arXiv:2106.09685). Read only §4 if you reach Helheim.</p>`},
+];
+
+/* ===== Neovim side quests: one small skill per NLP quest, matched to the code you write there ===== */
+const K=s=>s.split(' ').map(k=>`<kbd>${k}</kbd>`).join(' ');
+const VIM_SQ={
+'0.1':{t:'Open the project like VS Code',b:R`Run <code>nvim .</code> in the repo. Toggle the sidebar with ${K('Space e')}. Inside the tree: ${K('a')} creates a file (end the name with <code>/</code> for a folder), ${K('r')} renames, ${K('d')} deletes, ${K('?')} shows all keys. Create <code>forge/layers.py</code> from the tree.`},
+'0.2':{t:'Jump between files without the mouse',b:R`${K('Space s f')} fuzzy-finds any file in the project. ${K('Space Space')} lists open buffers. Type a few letters, then ${K('Enter')}.`},
+'0.3':{t:'Word motions',b:R`Move with ${K('w')} / ${K('b')} / ${K('e')} (word start, back, end), ${K('0')} / ${K('^')} / ${K('$')} (line start, first char, end). Rename a variable with ${K('ciw')}: change inner word, type, then ${K('j k')}.`},
+'0.4':{t:'Undo, redo, repeat',b:R`${K('u')} undo, ${K('Ctrl-r')} redo, ${K('.')} repeats your last change. Change one <code>400</code> to <code>800</code>, then jump to the next number and press ${K('.')}.`},
+'0.5':{t:'Run your script from inside Neovim',b:R`${K('Space r p')} saves and runs the current file in a bottom terminal. ${K('Ctrl-\\')} toggles a floating terminal. Leave terminal typing mode with ${K('Esc Esc')}, then move between windows with ${K('Ctrl-w')} + a direction.`},
+'0.B':{t:'Find and replace with live preview',b:R`<code>:%s/old/new/gc</code> replaces in the whole file and asks before each one. Your config previews the changes live in a split as you type.`},
+'1.2':{t:'Text objects for function arguments',b:R`Cursor anywhere inside <code>forward(x, cache)</code>: ${K('ci(')} changes everything inside the parens, ${K('da(')} deletes them too, ${K('yi(')} copies. These work on ${K('[')} ${K('{')} ${K('"')} and ${K("'")} as well.`},
+'1.3':{t:'Comment out code fast',b:R`${K('gcc')} toggles a comment on one line. ${K('gcip')} comments the whole paragraph (block) you're in. In visual mode, ${K('gc')} comments the selection. Great for disabling a debug print.`},
+'1.4':{t:'Duplicate a class and move lines',b:R`${K('V')} starts line-visual mode. Select the <code>ReLU</code> class with ${K('}')}, copy with ${K('y')}, paste below with ${K('p')}, then edit it into <code>Tanh</code>. ${K('Alt-j')} / ${K('Alt-k')} move lines up and down.`},
+'1.5':{t:'Rename every occurrence, one key at a time',b:R`${K('*')} searches for the word under the cursor, and ${K('n')} / ${K('N')} jump through matches. ${K('cgn')} changes the next match; then ${K('.')} repeats it on the following one. Use it to rename <code>probs</code> → <code>p</code>.`},
+'1.6':{t:'LSP: rename safely, read docs',b:R`${K('g r n')} renames a symbol everywhere the language server knows about it. ${K('K')} shows the docs of the function under the cursor. Try ${K('K')} on <code>np.sqrt</code>.`},
+'1.7':{t:'Splits and project-wide search',b:R`<code>:vsp</code> splits vertically. Move with ${K('Ctrl-h')} / ${K('Ctrl-l')}. ${K('Space s g')} live-greps the whole project: search for <code>def backward</code>.`},
+'1.8':{t:'Go to definition and back',b:R`${K('g r d')} jumps into the definition (e.g. your <code>Linear</code> class in <code>forge/</code>). ${K('Ctrl-o')} jumps back, ${K('Ctrl-i')} forward again. ${K('g r r')} lists every reference.`},
+'2.1':{t:'Record a macro',b:R`${K('q a')} starts recording into register a, do the edit once, ${K('q')} stops. ${K('@ a')} replays it, ${K('@ @')} replays again, ${K('1 0 @ a')} replays ten times. Perfect for turning a list of words into a Python list of strings.`},
+'2.2':{t:'Jump to a character in the line',b:R`${K('f ,')} jumps to the next comma, ${K('t )')} jumps to just before <code>)</code>, ${K(';')} repeats. Combine: ${K('ct,')} changes up to the next comma, handy inside <code>zip(ids, ids[1:], ids[2:])</code>.`},
+'2.3':{t:'Edit many lines at once (visual block)',b:R`${K('Ctrl-v')} starts a block selection. Select a column down several lines, press ${K('I')}, type, then ${K('Esc')}: the text appears on every line. Great for aligning λ grid values.`},
+'2.5':{t:'Marks: bookmark forward and backward',b:R`${K('m f')} marks the spot in <code>forward</code>, ${K('m b')} in <code>backward</code>. Jump with ${K("' f")} and ${K("' b")}. Use them while writing the Embedding backward.`},
+'2.6':{t:'Jump by blocks and brackets',b:R`${K('{')} / ${K('}')} jump between blank-line blocks, and ${K('%')} jumps to the matching bracket. ${K('Space s d')} lists all diagnostics (errors) in a picker.`},
+'2.7':{t:'Outline of your file',b:R`${K('g O')} opens the document symbols: every class and function in the file. Jump to any one by typing part of its name.`},
+'2.8':{t:'Registers and the clipboard',b:R`Your config copies to the system clipboard automatically. Named registers keep several things at once: ${K('" a y')} yanks into a, ${K('" a p')} pastes it. <code>:reg</code> shows them all.`},
+'3.2':{t:'Delete every matching line',b:R`<code>:g/print(/d</code> deletes every line containing <code>print(</code>. <code>:g!/pattern/d</code> keeps only matching lines. Clean up debug prints in one command.`},
+'3.3':{t:'Increment numbers',b:R`${K('Ctrl-a')} adds 1 to the number under (or after) the cursor and ${K('Ctrl-x')} subtracts. ${K('1 0 Ctrl-a')} adds 10. Fast for trying k=100 → 110 → 120.`},
+'3.5':{t:'Diagnostics and quick fixes',b:R`${K('] d')} / ${K('[ d')} jump to the next or previous problem. ${K('g r a')} shows code actions (e.g. ruff fixes an unused import).`},
+'3.6':{t:'Formatting on save',b:R`Save with <code>:w</code> and watch ruff sort your imports and format the file. ${K('Space f')} formats on demand. <code>:ConformInfo</code> shows which formatter is used.`},
+'3.7':{t:'See the syntax tree (treesitter)',b:R`<code>:InspectTree</code> opens the parse tree of your Python file. Move in it and the matching code highlights. This is how highlighting and text objects "understand" code.`},
+'4.2':{t:'Counts',b:R`Prefix motions with numbers: ${K('5 j')} down five lines, ${K('3 d d')} deletes three lines, ${K('2 w')} two words. Turn on relative numbers (<code>vim.o.relativenumber = true</code> in your config) to see the counts.`},
+'4.3':{t:'Window juggling for two-function work',b:R`Put <code>forward</code> and <code>backward</code> side by side with <code>:vsp</code>. ${K('Ctrl-w =')} equalizes sizes, ${K('Ctrl-w o')} closes all other windows, ${K('Ctrl-w x')} swaps them.`},
+'4.4':{t:'Search the word under the cursor everywhere',b:R`${K('Space s w')} greps the project for the word under the cursor (try it on <code>clip</code>). ${K('Space s r')} reopens your last search exactly as you left it.`},
+'4.5':{t:'Scroll and center',b:R`${K('Ctrl-d')} / ${K('Ctrl-u')} scroll half a page. ${K('z z')} centers the cursor line, ${K('z t')} puts it at the top.`},
+'4.6':{t:'Bracket text objects (any kind)',b:R`mini.ai adds ${K('b')} for any bracket: ${K('v i b')} selects inside the nearest <code>()</code>, <code>[]</code> or <code>{}</code>, and pressing ${K('i b')} again grows the selection outward. ${K('c i q')} changes inside any quotes.`},
+'4.7':{t:'Insert where you need it',b:R`${K('A')} appends at line end, ${K('I')} inserts at line start, ${K('o')} / ${K('O')} open a new line below or above. Most edits in a long backward pass are one of these four.`},
+'4.8':{t:'Jump to your last edits',b:R`${K('g ;')} goes to where you last changed something, and ${K('g ,')} goes forward. ${K('g i')} resumes inserting where you last stopped.`},
+'4.9':{t:'Regex replace with capture groups',b:R`<code>:%s/\v(W\w+)\.T/\1.transpose()/g</code> rewrites every <code>W*.T</code>. <code>\v</code> ("very magic") makes the regex look like Python's.`},
+'5.2':{t:'Learn from the built-in help',b:R`${K('Space s h')} searches all help pages. Try <code>text-objects</code>, then <code>motion.txt</code>. ${K('Ctrl-]')} follows a link, ${K('Ctrl-o')} goes back.`},
+'5.3':{t:'Find any keymap you forgot',b:R`${K('Space s k')} searches every keymap, yours and the plugins'. Press ${K('Space')} and wait: which-key shows the menu of everything under the leader key.`},
+'5.4':{t:'Run git from the terminal',b:R`In ${K('Ctrl-\\')} run <code>git add -p</code> to stage changes hunk by hunk. The signs in the left column show what's added, changed or removed (gitsigns).`},
+'5.5':{t:'Many files: tabs workflow',b:R`With the model, dataset and train files open: ${K('Shift-h')} / ${K('Shift-l')} switch tabs, ${K('Space b p')} picks one by letter, ${K('Space b d')} closes the current one.`},
+'6.2':{t:'Fold away code you are not touching',b:R`${K('z f a b')} folds the current bracket block, ${K('z o')} opens, ${K('z c')} closes, ${K('z R')} opens all. Hide the encoder while you write the decoder.`},
+'6.4':{t:'Surround: add, delete, replace brackets',b:R`mini.surround: ${K('s a i w )')} wraps a word in <code>()</code>, ${K('s d "')} deletes surrounding quotes, ${K('s r ) ]')} turns <code>(…)</code> into <code>[…]</code>. Great for <code>.unsqueeze(-1)</code> edits.`},
+'6.6':{t:'Fuzzy search inside this file',b:R`${K('Space /')} fuzzy-searches the current buffer with a preview. Faster than ${K('/')} when you only half remember the line.`},
+'7.2':{t:'Indent blocks',b:R`In visual mode ${K('>')} / ${K('<')} shift the selection (repeat with ${K('.')}). ${K('= i p')} re-indents a block. ${K('g v')} reselects your last selection.`},
+'7.3':{t:'Run a normal command on many lines',b:R`Select lines with ${K('V')}, then type <code>:norm A,</code> to append a comma to each. Any normal-mode keys work after <code>norm</code>.`},
+'7.5':{t:'Workspace symbols across files',b:R`${K('g W')} searches symbols across the whole project: type <code>Block</code> to jump to your Transformer block from any file.`},
+'7.6':{t:'Keep tools up to date',b:R`<code>:Lazy</code> manages plugins (press ${K('U')} to update), <code>:Mason</code> manages language servers, <code>:checkhealth</code> diagnoses problems.`},
+'7.7':{t:'Make it yours: edit your own config',b:R`${K('Space s n')} opens your Neovim config files. Add one keymap you have wished for this month, tagged <code>-- ADDED:</code>, and commit it to your dotfiles.`},
+};
+
+const VIM_INTRO=[
+{id:'modes',short:'Modes',sub:'Neovim · Start here',title:'How Neovim thinks',
+body:R`<p>Neovim is modal. You spend most of your time in <b>Normal</b> mode, where keys are commands rather than text.</p>
+<div class="tblwrap"><table><tr><th>Mode</th><th>Enter</th><th>Leave</th></tr>
+<tr><td>Normal</td><td>(default)</td><td>n/a</td></tr>
+<tr><td>Insert</td><td>${K('i')} ${K('a')} ${K('o')} ${K('A')} ${K('I')}</td><td>${K('j k')} or ${K('Esc')} or ${K('Ctrl-[')}</td></tr>
+<tr><td>Visual</td><td>${K('v')} chars, ${K('V')} lines, ${K('Ctrl-v')} block</td><td>${K('Esc')}</td></tr>
+<tr><td>Command</td><td>${K(':')}</td><td>${K('Enter')} / ${K('Esc')}</td></tr>
+<tr><td>Terminal</td><td>inside ${K('Ctrl-\\')}</td><td>${K('Esc Esc')}</td></tr></table></div>
+<h3>The grammar</h3>
+<p><b>verb + (count) + object.</b> ${K('d')} delete, ${K('c')} change, ${K('y')} yank (copy), combined with motions (${K('w')} ${K('$')} ${K('}')}) or text objects (${K('iw')} ${K('i(')} ${K('ip')}). So ${K('ci(')} means "change inside parens" and ${K('d2w')} means "delete two words". Learn the grammar, not shortcuts.</p>
+<div class="pit">Your leader key is ${K('Space')}. Press it and wait: which-key pops up a menu of everything you can do.</div>`,
+checks:[['What does dap do?','Delete a paragraph (the block plus the blank line after it).'],['Fastest way out of insert mode in your config?','Type j then k quickly.']]},
+
+{id:'mykeys',short:'Your keymaps',sub:'Neovim · Your config',title:'Your VS Code-style keymaps',
+body:R`<div class="tblwrap"><table><tr><th>VS Code habit</th><th>Your Neovim</th></tr>
+<tr><td>Explorer sidebar</td><td>${K('Space e')} toggle, ${K('Space o')} focus</td></tr>
+<tr><td>Ctrl+P (open file)</td><td>${K('Space s f')}</td></tr>
+<tr><td>Ctrl+Shift+F (search project)</td><td>${K('Space s g')}</td></tr>
+<tr><td>Open editors / tabs</td><td>${K('Shift-h')} ${K('Shift-l')}, ${K('Space Space')} list</td></tr>
+<tr><td>Close tab</td><td>${K('Space b d')}</td></tr>
+<tr><td>Terminal (Ctrl+\`)</td><td>${K('Ctrl-\\')} float, ${K('Space t b')} bottom</td></tr>
+<tr><td>Run file</td><td>${K('Space r p')} (Python)</td></tr>
+<tr><td>F12 go to definition</td><td>${K('g r d')}, back with ${K('Ctrl-o')}</td></tr>
+<tr><td>Shift+F12 references</td><td>${K('g r r')}</td></tr>
+<tr><td>F2 rename</td><td>${K('g r n')}</td></tr>
+<tr><td>Ctrl+. quick fix</td><td>${K('g r a')}</td></tr>
+<tr><td>Hover</td><td>${K('K')}</td></tr>
+<tr><td>Format document</td><td>${K('Space f')} (also on save)</td></tr>
+<tr><td>Toggle comment</td><td>${K('g c c')} / visual ${K('g c')}</td></tr>
+<tr><td>Move line (Alt+↑↓)</td><td>${K('Alt-j')} ${K('Alt-k')}</td></tr>
+<tr><td>Problems panel</td><td>${K('Space s d')} or ${K('Space q')}</td></tr>
+<tr><td>Command palette</td><td>${K('Space s c')} or ${K('Space s k')}</td></tr></table></div>`},
+
+{id:'neotree',short:'Neo-tree',sub:'Neovim · Sidebar',title:'Working in the file tree',
+body:R`<div class="tblwrap"><table><tr><th>Key</th><th>Does</th></tr>
+<tr><td>${K('Enter')}</td><td>open file / expand folder</td></tr>
+<tr><td>${K('a')}</td><td>add file (name ending in <code>/</code> makes a folder)</td></tr>
+<tr><td>${K('r')} ${K('d')} ${K('m')} ${K('c')}</td><td>rename, delete, move, copy</td></tr>
+<tr><td>${K('s')} ${K('S')}</td><td>open in vertical / horizontal split</td></tr>
+<tr><td>${K('H')}</td><td>toggle hidden files</td></tr>
+<tr><td>${K('/')}</td><td>filter the tree</td></tr>
+<tr><td>${K('?')}</td><td>show all keys</td></tr></table></div>`},
+
+{id:'treesitter',short:'Treesitter',sub:'Neovim · Code understanding',title:'Treesitter: Neovim understands your code',
+body:R`<p>Treesitter parses each file into a syntax tree. That powers accurate highlighting, indentation, and smart text objects. Your config installs parsers for Python, Lua, C, JSON, YAML, TOML, Markdown and more.</p>
+<div class="tblwrap"><table><tr><th>Command</th><th>Use</th></tr>
+<tr><td><code>:InspectTree</code></td><td>see the parse tree of the current file</td></tr>
+<tr><td><code>:Inspect</code></td><td>what highlight group the thing under the cursor has</td></tr>
+<tr><td><code>:TSInstall python</code></td><td>install a parser for a language</td></tr>
+<tr><td><code>:TSUpdate</code></td><td>update all parsers</td></tr>
+<tr><td><code>:checkhealth nvim-treesitter</code></td><td>diagnose parser problems</td></tr></table></div>
+<h3>Text objects you get (mini.ai)</h3>
+<p>${K('i(')} ${K('a(')} parens, ${K('ib')} any bracket, ${K('iq')} any quotes, ${K('if')} / ${K('af')} a function <i>call</i> like <code>np.sum(x, 1)</code>, ${K('ia')} / ${K('aa')} a single argument. Try ${K('d a a')} on an argument to delete it and its comma.</p>`,
+checks:[['Highlighting looks wrong in a new language?','Its parser is probably missing: :TSInstall <lang>, then check :checkhealth nvim-treesitter.']]},
+
+{id:'terminal',short:'Terminal',sub:'Neovim · Shell',title:'Terminal utilities',
+body:R`<div class="tblwrap"><table><tr><th>Key / command</th><th>Does</th></tr>
+<tr><td>${K('Ctrl-\\')}</td><td>toggle the floating terminal (same shell keeps running)</td></tr>
+<tr><td>${K('Space t f')} / ${K('Space t b')}</td><td>float / bottom terminal</td></tr>
+<tr><td>${K('Space r p')}</td><td>save and run the current Python file</td></tr>
+<tr><td>${K('Esc Esc')}</td><td>leave terminal typing mode (then scroll, copy, ${K('Ctrl-w')} to move)</td></tr>
+<tr><td>${K('i')}</td><td>start typing in the terminal again</td></tr>
+<tr><td><code>2</code>${K('Ctrl-\\')}</td><td>open a <i>second</i> terminal (e.g. one for git, one for running)</td></tr>
+<tr><td><code>:TermExec cmd="pytest"</code></td><td>run any command in the terminal</td></tr>
+<tr><td><code>:terminal</code></td><td>Neovim's built-in terminal in the current window</td></tr></table></div>
+<div class="pit">Copy an error from the terminal: ${K('Esc Esc')}, move to it, ${K('V')} then ${K('y')}. It's now on your system clipboard.</div>`},
+
+{id:'lsp',short:'LSP & tools',sub:'Neovim · Language servers',title:'LSP, formatting, plugins',
+body:R`<p><b>pyright</b> gives Python completion, hover docs, go-to-definition and type errors. <b>ruff</b> lints, sorts imports and formats on save.</p>
+<div class="tblwrap"><table><tr><th>Command</th><th>Use</th></tr>
+<tr><td><code>:Mason</code></td><td>install or update language servers and formatters</td></tr>
+<tr><td><code>:Lazy</code></td><td>plugin manager (${K('U')} update, ${K('S')} sync)</td></tr>
+<tr><td><code>:ConformInfo</code></td><td>which formatter runs for this file</td></tr>
+<tr><td><code>:checkhealth</code></td><td>diagnose everything</td></tr>
+<tr><td><code>:LspInfo</code> / <code>:checkhealth vim.lsp</code></td><td>is a language server attached?</td></tr></table></div>
+<p>Completion (blink.cmp): ${K('Tab')} next suggestion, ${K('Enter')} accept, ${K('Ctrl-Space')} open the menu.</p>`},
+];
+
+</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='nlp-realms-v1';
+let S={done:{},hints:{},save:'',open:{},vdone:{}};
+try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
+S.vdone=S.vdone||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const ALLQ=[]; REALMS.forEach(r=>r.quests.forEach(q=>{q.realm=r;ALLQ.push(q)}));
+const typeLbl={fun:'Loot',hard:'Trial',core:'Path',read:'Scroll',boss:'Boss',opt:'Optional'};
+
+function math(el){ if(window.renderMathInElement){ try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code','option','kbd']})}catch(e){} } }
+function toast(msg,ms=4200){const t=$('#toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
+
+/* ---------- rules ---------- */
+$('#rules').innerHTML=RULES.map(r=>`<div class="rule"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+
+/* ---------- quests ---------- */
+function nextQuest(){return ALLQ.find(q=>!S.done[q.id] && q.type!=='opt') || ALLQ.find(q=>!S.done[q.id]);}
+function renderRealms(){
+  $('#realms').innerHTML=REALMS.map(r=>{
+    const total=r.quests.length, d=r.quests.filter(q=>S.done[q.id]).length;
+    const open = S.open[r.id]!==undefined ? S.open[r.id] : (r.quests.some(q=>!S.done[q.id]) && r===(nextQuest()||{}).realm);
+    return `<div class="realm ${open?'open':''}" id="r-${r.id}" style="--c:${r.color}">
+      <div class="realm-h" data-r="${r.id}">
+        <div class="rune"><span>${r.rune}</span></div>
+        <div><h2>${r.name}</h2><p>${r.sub}</p></div>
+        <div class="meta"><b>${d}/${total}</b><div class="pbar"><i style="width:${total?d/total*100:0}%"></i></div></div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="realm-b"><div class="lore">${r.lore}</div>${r.quests.map(qHTML).join('')}</div>
+    </div>`}).join('');
+  math($('#realms'));
+  refreshMeta();
+}
+function qHTML(q){
+  const h=S.hints[q.id]||0;
+  return `<div class="q ${S.done[q.id]?'done':''}" id="q-${q.id}" data-q="${q.id}">
+    <div class="qh"><input type="checkbox" class="chk" ${S.done[q.id]?'checked':''} data-chk="${q.id}" aria-label="done">
+      <span class="qid">${q.id}</span><span class="qt">${q.title}</span>
+      <span class="tag t-${q.type}">${typeLbl[q.type]}</span><span class="mins">${q.mins}m</span></div>
+    <div class="qb">
+      ${q.body}
+      ${q.done?`<div class="done-when"><b>Done when</b>${q.done}</div>`:''}
+      ${q.np&&q.np.length?`<div class="nptags">${q.np.map(t=>`<span data-np="${t}">np: ${t}</span>`).join('')}</div>`:''}
+      ${q.links?`<div class="links">${q.links}</div>`:''}
+      ${VIM_SQ[q.id]?vimBox(q.id):''}
+      ${q.hints&&q.hints.length?`<div class="ladder">${q.hints.map((x,i)=>`<div class="h ${i<h?'show':''}"><b>${['ᚠ Hint I · Concept','ᚢ Hint II · Pseudocode','ᚦ Hint III · Snippet'][i]}</b><div>${x}</div></div>`).join('')}</div>`:''}
+      <div class="qactions">
+        ${q.hints&&h<q.hints.length?`<button class="btn sm" data-hint="${q.id}">Climb hint ladder (${h}/${q.hints.length})</button>`:''}
+        <button class="btn sm ember" data-timer="${q.id}">Start 25-min timer</button>
+        ${q.guide?`<button class="btn sm" data-guide="${q.guide}">Open guide</button>`:''}
+      </div>
+    </div></div>`;
+}
+function vimBox(id){ const v=VIM_SQ[id]; return `<div class="vsq ${S.vdone[id]?'vdone':''}" data-vsq="${id}"><div class="vsq-h"><input type="checkbox" class="chk vchk" ${S.vdone[id]?'checked':''} data-vchk="${id}" aria-label="side quest done"><span class="vsq-l">ᚾ Neovim side quest</span><span class="vsq-t">${v.t}</span></div><div class="vsq-b">${v.b}</div></div>`; }
+function refreshMeta(){
+  const n=nextQuest();
+  $$('.q.next').forEach(e=>e.classList.remove('next'));
+  if(n){ const el=document.getElementById('q-'+n.id); el&&el.classList.add('next'); $('#nextTitle').innerHTML=`${n.id} · ${n.title} <span class="tag t-${n.type}" style="vertical-align:middle">${typeLbl[n.type]}</span>`; }
+  else $('#nextTitle').textContent='All realms conquered. Valhalla awaits.';
+  const done=ALLQ.filter(q=>S.done[q.id]);
+  $('#sDone').textContent=done.length;
+  $('#sBoss').textContent=done.filter(q=>q.type==='boss').length;
+  $('#sHrs').textContent=Math.round(done.reduce((a,q)=>a+q.mins,0)/60);
+  $('#sVim').textContent=Object.keys(S.vdone).length+'/'+Object.keys(VIM_SQ).length;
+  const core=ALLQ.filter(q=>q.type!=='opt');
+  $('#xp').style.width=(core.filter(q=>S.done[q.id]).length/core.length*100)+'%';
+  REALMS.forEach(r=>{const el=document.getElementById('r-'+r.id); if(!el)return; const d=r.quests.filter(q=>S.done[q.id]).length;
+    el.querySelector('.meta b').textContent=d+'/'+r.quests.length; el.querySelector('.pbar i').style.width=d/r.quests.length*100+'%';});
+}
+$('#savept').value=S.save||'';
+$('#savept').addEventListener('input',e=>{S.save=e.target.value;save()});
+
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.chk){ const id=t.dataset.chk; S.done[id]=t.checked; if(!t.checked) delete S.done[id]; save();
+    const qel=document.getElementById('q-'+id); qel.classList.toggle('done',t.checked); refreshMeta();
+    if(t.checked) onComplete(ALLQ.find(q=>q.id===id)); return; }
+  if(t.dataset.vchk){ const id=t.dataset.vchk; if(t.checked) S.vdone[id]=true; else delete S.vdone[id]; save();
+    document.querySelectorAll(`[data-vchk="${id}"]`).forEach(c=>{c.checked=t.checked; c.closest('.vsq').classList.toggle('vdone',t.checked)}); refreshMeta();
+    if(t.checked) toast('<b style="color:#a9e6ee">Side quest done.</b> Use that skill again today so it sticks.'); return; }
+  if(t.dataset.goq){ go('quests',{keepScroll:true}); openQuest(t.dataset.goq); return; }
+  if(t.dataset.hint){ const id=t.dataset.hint; S.hints[id]=(S.hints[id]||0)+1; save();
+    const q=ALLQ.find(x=>x.id===id); const el=document.getElementById('q-'+id); el.outerHTML=qHTML(q); const n=document.getElementById('q-'+id); n.classList.add('open'); decorate(n); refreshMeta(); return; }
+  if(t.dataset.timer){ startTimer(t.dataset.timer); return; }
+  if(t.dataset.guide){ setReturn(t); go('guide',{anchor:'g-'+t.dataset.guide}); return; }
+  if(t.dataset.np){ setReturn(t); const k=t.dataset.np.replace(/[^a-z0-9]/gi,''); go('numpy',{anchor:'np-'+(NPMAP[k]||k)}); return; }
+  if(t.dataset.anchor){ e.preventDefault(); const el=document.getElementById(t.dataset.anchor); if(el){ el.scrollIntoView({block:'start'}); history.replaceState({v:curView,anchor:t.dataset.anchor},'','#'+curView+'/'+t.dataset.anchor);} return; }
+  if(t.closest('#backq')){ returnToQuest(); return; }
+  const rh=t.closest('.realm-h'); if(rh){ const r=rh.parentElement; r.classList.toggle('open'); S.open[rh.dataset.r]=r.classList.contains('open'); save(); return; }
+  const vh=t.closest('.vsq-h'); if(vh && !t.classList.contains('chk') && !t.dataset.goq){ vh.parentElement.classList.toggle('open'); return; }
+  const qh=t.closest('.qh'); if(qh && !t.classList.contains('chk')){ const q=qh.parentElement; q.classList.toggle('open'); if(q.classList.contains('open')) hl(q); }
+});
+
+function onComplete(q){
+  const n=nextQuest();
+  if(q.type==='boss'){ toast(`<b class="cinzel" style="color:var(--gold2)">Boss slain: ${q.title}</b><br>The realm is yours. Write your results table into the repo README.`,6000); return; }
+  if(!n){ toast('Every quest complete.'); return; }
+  if(n.type==='fun'||n.type==='read') toast(`<b style="color:#8fe0a3">Good place to rest.</b> Next up is a ${typeLbl[n.type]} quest: <i>${n.title}</i>. Easy to start tomorrow.`);
+  else if(q.type==='hard') toast(`Tough one done. Next is <i>${n.title}</i>. If you stop now, open its <b>Hint I</b> first so tomorrow starts warm.`,6000);
+  else toast(`Next: <i>${n.title}</i> (${n.mins}m). Keep going or set your save point.`);
+}
+
+/* ---------- timer ---------- */
+let tH=null,tStart=0,tQ=null;
+function startTimer(id){ tQ=ALLQ.find(q=>q.id===id); tStart=Date.now(); $('#timer').classList.add('on'); $('#timer').classList.remove('warn'); $('#tLbl').textContent=tQ.id+' · '+tQ.title.slice(0,26);
+  clearInterval(tH); let warned=false;
+  tH=setInterval(()=>{const s=Math.floor((Date.now()-tStart)/1000); $('#tVal').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+    if(s>=1500&&!warned){warned=true;$('#timer').classList.add('warn');toast('<b style="color:var(--gold2)">25 minutes on this.</b> If you are stuck, climb one rung of the hint ladder now. No shame, only progress.',8000);}},1000);
+}
+$('#tStop').onclick=()=>{clearInterval(tH);$('#timer').classList.remove('on','warn')};
+
+/* ---------- static sections ---------- */
+const above=code=>code.split('\n').map(l=>{const m=l.match(/^(\s*)(\S.*?)\s+#\s*(.+)$/); return m?`${m[1]}# ${m[3]}\n${m[1]}${m[2]}`:l;}).join('\n');
+const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function cards(list,prefix){return list.map(g=>`<article class="card" id="${prefix}-${g.id}" data-search>${g.sub?`<div class="sub">${g.sub}</div>`:''}<h2>${g.title}</h2><div class="cbody">
+  ${g.intro?`<p class="intro">${g.intro}</p>`:''}
+  ${g.body||''}
+  ${g.items?`<div class="pats">${g.items.map(it=>`<div class="pat"><div class="pat-h">${it[0]}</div><p>${it[1]}</p><pre><code class="language-python">${esc(above(it[2]))}</code></pre></div>`).join('')}</div>`:''}
+  ${g.pit?`<div class="pit">${g.pit}</div>`:''}
+  ${g.links?`<p>${g.links}</p>`:''}
+  ${g.checks?`<div class="checks"><b>Check yourself</b>${g.checks.map(c=>`<details><summary>${c[0]}</summary><p>${c[1]}</p></details>`).join('')}</div>`:''}
+  </div></article>`).join('')}
+function toc(list,prefix){return list.map(g=>`<a href="#" data-anchor="${prefix}-${g.id}">${g.short||g.title}</a>`).join('')}
+$('#guide').innerHTML=cards(GUIDE,'g'); $('#gtoc').innerHTML=toc(GUIDE,'g');
+$('#lookup').innerHTML=cards(LOOKUP,'l'); $('#ltoc').innerHTML=toc(LOOKUP,'l');
+$('#numpy').innerHTML=cards(NUMPY,'np'); $('#ntoc').innerHTML=toc(NUMPY,'np');
+$('#papers').innerHTML=cards(PAPERS,'p');
+$('#vim').innerHTML=cards(VIM_INTRO,'v')+`<article class="card" id="v-track" data-search><div class="sub">Neovim · Side-quest track</div><h2>All side quests</h2><div class="cbody"><p class="intro">Each one is attached to an NLP quest and practises a skill you need for that code. Tick them here or inside the quest.</p>${REALMS.map(r=>{const qs=r.quests.filter(q=>VIM_SQ[q.id]); if(!qs.length) return ''; return `<h3>${r.name}</h3>`+qs.map(q=>vimBox(q.id).replace('<span class="vsq-t">',`<button class="goq" data-goq="${q.id}" title="Open quest">${q.id}</button><span class="vsq-t">`)).join('')}).join('')}</div></article>`;
+$('#vtoc').innerHTML=toc(VIM_INTRO,'v')+'<a href="#" data-anchor="v-track">All side quests</a>';
+
+/* ---------- code highlighting ---------- */
+function hl(root){
+  if(!window.hljs) return;
+  root.querySelectorAll('pre').forEach(p=>{
+    if(p.dataset.hl) return; p.dataset.hl=1;
+    let c=p.querySelector('code'); if(!c){ c=document.createElement('code'); c.className='language-python'; c.innerHTML=p.innerHTML; p.innerHTML=''; p.appendChild(c); }
+    if(window.hljs){ try{ hljs.highlightElement(c); callPass(c); }catch(e){} }
+  });
+}
+function callPass(c){ // colour function/method calls and np/torch/F/nn modules
+  const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()){ if(w.currentNode.parentNode===c) nodes.push(w.currentNode); }
+  nodes.forEach(n=>{ const t=n.nodeValue; if(!/[A-Za-z_]/.test(t)) return;
+    const h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\b(np|torch|nn|F|rng|hljs)\b(?=\.)/g,'<span class="hl-mod">$1</span>')
+      .replace(/\b([A-Za-z_]\w*)(?=\()/g,'<span class="hl-fn">$1</span>');
+    if(h!==t){ const s=document.createElement('span'); s.innerHTML=h; n.replaceWith(...s.childNodes); } });
+}
+function decorate(el){ math(el); hl(el); }
+
+/* ---------- nav (history + scroll memory) ---------- */
+const views=['quests','guide','lookup','numpy','papers','vim'];
+const scrollMem={}; let curView='quests';
+function show(v){
+  if(v!==curView){ scrollMem[curView]=window.scrollY; }
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(!go.m[v]){ decorate($('#v-'+v)); go.m[v]=1; }
+  const changed=v!==curView; curView=v; return changed;
+}
+function go(v,opts={}){
+  const changed=show(v);
+  if(opts.anchor){ const el=document.getElementById(opts.anchor); if(el) el.scrollIntoView({block:'start'}); }
+  else if(changed && !opts.keepScroll) window.scrollTo(0,scrollMem[v]||0);
+  if(v==='quests' && !opts.keepBack) hideBack();
+  if(!opts.noPush) history.pushState({v,anchor:opts.anchor||null},'','#'+v+(opts.anchor?'/'+opts.anchor:''));
+}
+go.m={};
+window.addEventListener('popstate',e=>{
+  const st=e.state||parseHash();
+  go(st.v,{anchor:st.anchor,noPush:true});
+});
+function parseHash(){ const h=decodeURIComponent(location.hash.slice(1)); const [v,...rest]=h.split('/'); return {v:views.includes(v)?v:'quests',anchor:rest.join('/')||null}; }
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) go(b.dataset.v)});
+$('#goNext').onclick=jumpNext;
+function openQuest(id){ const q=document.getElementById('q-'+id); if(!q) return; q.closest('.realm').classList.add('open'); q.classList.add('open'); decorate(q); q.scrollIntoView({block:'center'}); }
+function jumpNext(){ const n=nextQuest(); go('quests',{keepScroll:true}); if(n) openQuest(n.id); }
+
+/* back-to-quest */
+let retQ=null;
+function setReturn(btn){ const q=btn.closest('.q'); if(!q) return; retQ=q.dataset.q; const Q=ALLQ.find(x=>x.id===retQ);
+  $('#backq').innerHTML=`<span>←</span> Back to ${Q.id} · ${Q.title.length>30?Q.title.slice(0,30)+'…':Q.title}`; $('#backq').classList.add('on'); }
+function hideBack(){ $('#backq').classList.remove('on'); }
+function returnToQuest(){ if(!retQ) return; const id=retQ; go('quests',{keepScroll:true}); openQuest(id); retQ=null; }
+
+/* ---------- search ---------- */
+const qin=$('#q');
+qin.addEventListener('input',()=>{
+  const term=qin.value.trim().toLowerCase();
+  // quests
+  $$('.q').forEach(el=>{ const hit=!term||el.textContent.toLowerCase().includes(term); el.classList.toggle('hidden',!hit); if(term&&hit) el.closest('.realm').classList.add('open'); });
+  $$('.realm').forEach(r=>{ const any=[...r.querySelectorAll('.q')].some(q=>!q.classList.contains('hidden')); r.classList.toggle('hidden',!!term&&!any); });
+  $$('[data-search]').forEach(el=>el.classList.toggle('hidden',!!term&&!el.textContent.toLowerCase().includes(term)));
+  if(term){ // jump to view with most hits if current has none
+    const cur=$('.view.on'); const has=v=>[...$('#v-'+v).querySelectorAll('.q:not(.hidden),[data-search]:not(.hidden)')].length;
+    if(!has(cur.id.slice(2))){ const best=views.map(v=>[v,has(v)]).sort((a,b)=>b[1]-a[1])[0]; if(best[1]) go(best[0]); }
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){ if(e.key==='Escape'){e.target.value='';e.target.dispatchEvent(new Event('input'));e.target.blur();} return; }
+  if(e.key==='/'){e.preventDefault();qin.focus();return}
+  const i='123456'.indexOf(e.key); if(i>=0){go(views[i]);return}
+  if(e.key==='n') jumpNext();
+  if(e.key==='b' && retQ) returnToQuest();
+});
+
+renderRealms();
+go.m.quests=1;
+const init=parseHash(); history.replaceState({v:init.v,anchor:init.anchor},'','#'+init.v+(init.anchor?'/'+init.anchor:''));
+if(init.v!=='quests'||init.anchor) go(init.v,{anchor:init.anchor,noPush:true});
+window.addEventListener('load',()=>{ decorate($('#realms')); views.forEach(v=>{ if(go.m[v]) decorate($('#v-'+v)); }); });
+})();
+
+</script>
+</body>
+</html>
