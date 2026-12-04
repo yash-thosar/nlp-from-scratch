@@ -15,7 +15,8 @@ two key papers, and optional Neovim side quests.
 ### How to use it
 
 1. **Start your own repo** with the same layout: `forge/` for your library (code later realms
-   reuse), `quests/` for one script per quest, `assets/` for plots, `data/` (gitignored).
+   reuse), `quests/` for one script per quest (a folder per realm), `notebooks/` for the
+   Colab/PyTorch quests, `assets/` for plots, `data/` (gitignored).
 2. **Work one quest at a time.** Open it, read the "Done when" box, write the code yourself.
 3. **Stuck for 25 minutes?** Climb one rung of the hint ladder: Concept → Pseudocode → Snippet.
 4. **Tick quests off** as you finish. Progress is saved in *your* browser (localStorage), so
@@ -38,19 +39,28 @@ Keys: `1`–`6` switch tabs, `/` searches, `n` jumps to the next quest, `b` goes
   [dotfiles](https://github.com/yash-thosar/dotfiles).
 - **Offline:** you can also download `docs/index.html` and open it directly. Fonts, math
   rendering and syntax highlighting load from CDNs, so it looks best with internet access.
+
 ## Layout
 
 ```
-forge/    my library
-            text.py       load_text, build_vocab, encode, decode
-            layers.py     Linear, ReLU, Tanh, Sigmoid, Sequential
-            losses.py     softmax_ce
-            optim.py      SGD, Momentum, Adam
-            gradcheck.py  numerical_grad, rel_error
-quests/   one script per quest
-assets/   plots used in this README
-data/     datasets (gitignored)
+forge/       my library
+               text.py       load_text, build_vocab, encode, decode
+               layers.py     Linear, ReLU, Tanh, Sigmoid, Sequential
+               losses.py     softmax_ce
+               optim.py      SGD, Momentum, Adam
+               gradcheck.py  numerical_grad, rel_error
+quests/      one NumPy script per quest, run locally
+               0_midgard/
+               1_alfheim/
+notebooks/   one Colab notebook per PyTorch quest
+               1_alfheim/    1_8_mirror.ipynb, 1_B_forge_trial.ipynb
+assets/      plots used in this README
+docs/        the quest site (GitHub Pages)
+data/        datasets (gitignored)
 ```
+
+Each notebook starts with a setup cell that clones this repo and adds it to `sys.path`, so
+`forge` imports work on Colab exactly as they do locally.
 
 ---
 
@@ -137,6 +147,54 @@ accuracy **99.3%**.
 The hidden ReLU layer lets the boundaries curl with the arms; a single linear layer could only
 draw straight lines. The remaining errors sit at the centre, where all three arms start.
 
+**Mirror in Torch (1.8)**
+
+Same MLP built twice: forge, and `nn.Sequential` in float64 with my NumPy weights copied in
+(transposed, since `nn.Linear.weight` is `(out, in)`). One batch through both:
+
+| Check | Result |
+|---|---|
+| logits | match, max abs difference 4.4e-16 |
+| loss (`softmax_ce` vs `F.cross_entropy`) | match |
+| gradients, 4 tensors (`dW`, `db` per layer vs `.grad`) | all match (`np.allclose`) |
+
+So my whole forward, loss and backward chain computes exactly what autograd computes. The weight
+gradient is transposed for the same reason the weight is: each derivative travels with its
+weight,
+
+$$
+\texttt{dW}[i, j] = \frac{\partial L}{\partial W_{ij}} = \texttt{weight.grad}[j, i]
+$$
+
+Notebook: `notebooks/1_alfheim/1_8_mirror.ipynb`.
+
+**Boss: The Forge Trial (1.B)**
+
+sklearn `load_digits`: 1797 images of 8×8 pixels (64 features, values 0–16), 10 balanced classes
+(~180 each). Scaled to [0, 1], shuffled with a fixed seed, split 80/20 into 1437 train / 360 val.
+Model Linear(64→64) → ReLU → Linear(64→10), mini-batches of 64, Adam (lr 1e-3), 50 epochs.
+Untrained loss 2.29 ≈ $\ln 10$, as expected for 10 classes.
+
+Both versions timed in the same Colab CPU runtime (training plus a val pass each epoch):
+
+| Library | Val accuracy | Training time |
+|---|---|---|
+| forge (my NumPy library) | 97.2% | **0.60 s** |
+| PyTorch (CPU) | 98.6% | 0.76 s |
+
+On my laptop, the forge script (`quests/1_alfheim/1_B_load_digits.py`) reaches 97.5% val in
+0.37 s. The accuracy gap is initialization and shuffle noise (one point on 360 val images is
+about 4 images), not a library difference.
+
+**Why forge is faster here.** One step multiplies a batch of 64 by a 64×64 matrix, about
+$2.6 \times 10^5$ multiply-adds, which takes microseconds. At that size the time goes to the
+work *around* the math: torch records every op for autograd, dispatches each op through its
+dtype/device checks, and runs module and optimizer bookkeeping. forge calls NumPy's matmul
+almost directly. With large layers or a GPU, the math dominates and torch wins by orders of
+magnitude.
+
+Notebook: `notebooks/1_alfheim/1_B_forge_trial.ipynb`.
+
 **Lessons**
 
 - Backward = upstream gradient × local derivative, elementwise. The local derivative comes
@@ -155,3 +213,19 @@ draw straight lines. The remaining errors sit at the centre, where all three arm
 - Nested comprehensions read left to right, outer loop first:
   `[a for l in layers for a in l.params()]`.
 - Floats never land exactly on a target: loop a fixed number of steps, don't `while x != 3`.
+- Cross-entropy uses the natural log, so an untrained model starts at $\ln(\text{classes})$:
+  1.10 for the spiral, 2.30 for digits. $\log_2$ would measure bits instead.
+- Scale inputs to about size 1. The $1/\sqrt{\text{in}}$ weight init assumes it; raw 0–16
+  pixels make every first-layer unit start about 16× too large.
+- Two different shuffles: the split permutation is done once and never changes; a fresh
+  permutation of the train rows every epoch gives new random batches.
+- Batching: `for start in range(0, N, batch_size)` with `perm[start : start + batch_size]`.
+  Hand-counted loop bounds gave me an off-by-one (one row never trained) and an empty last
+  batch (an Adam step with no data).
+- torch adds onto `.grad`, so call `optimizer.zero_grad()` every step. Forgetting it made my
+  first torch run lurch between 62% and 96%. My forge layers write `dW[...] =` and don't
+  need it.
+- torch: weight copies go inside `torch.no_grad()`, written in place with `.copy_()`; the
+  forward pass for a gradient check must be outside it. Call `model(x)`, not
+  `model.forward(x)`.
+- In a notebook, only "Restart session → Run all" proves it works from scratch.
