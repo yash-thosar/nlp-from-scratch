@@ -3,6 +3,41 @@
 Building NLP models from scratch: first in plain NumPy (my own library, `forge/`), then again in
 PyTorch. Quests follow my "Nine Realms of NLP" plan, one realm at a time.
 
+## Use this for your own learning
+
+This repo comes with **The Nine Realms of NLP**, the quest site I use to plan and track the whole
+journey: 60+ quests from a character bigram model to your own GPT, each with a "done when"
+target, a 3-step hint ladder, a 25-minute stuck timer, NumPy pattern cards, reading guides for
+two key papers, and optional Neovim side quests.
+
+**▶ Open it: https://yash-thosar.github.io/nlp-from-scratch/**
+
+### How to use it
+
+1. **Start your own repo** with the same layout: `forge/` for your library (code later realms
+   reuse), `quests/` for one script per quest, `assets/` for plots, `data/` (gitignored).
+2. **Work one quest at a time.** Open it, read the "Done when" box, write the code yourself.
+3. **Stuck for 25 minutes?** Climb one rung of the hint ladder: Concept → Pseudocode → Snippet.
+4. **Tick quests off** as you finish. Progress is saved in *your* browser (localStorage), so
+   it's private to you, but clearing site data resets it, and the hosted site and a local
+   copy keep separate progress.
+5. **Stopping rule:** end the day when the next quest is Loot or a Scroll. If a Trial is next,
+   read its Hint I first. Write tomorrow's first move in the Save Point box.
+
+Keys: `1`–`6` switch tabs, `/` searches, `n` jumps to the next quest, `b` goes back to the quest.
+
+### Good to know
+
+- **Spoilers:** my own solutions live in `forge/` and `quests/`. Try each quest first.
+- **NumPy first, Torch second:** each model is built in NumPy, then rebuilt in PyTorch. Torch
+  and GPU quests run on Google Colab; the NumPy quests run on any laptop.
+- **Course references:** some quests mention "Assignment Project N" or a datasets PDF. Those
+  come from IIT Kharagpur's CS60075 NLP course; the quest text has everything you need.
+- **Neovim side quests are optional.** They assume
+  [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) plus a few custom keymaps from my
+  [dotfiles](https://github.com/yash-thosar/dotfiles).
+- **Offline:** you can also download `docs/index.html` and open it directly. Fonts, math
+  rendering and syntax highlighting load from CDNs, so it looks best with internet access.
 ## Layout
 
 ```
