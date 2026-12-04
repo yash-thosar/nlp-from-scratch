@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(ROOT))
 from forge.text import build_vocab, decode, encode, load_text
@@ -28,4 +28,24 @@ print(int(N.sum()) == len(train) - 1)
 
 P = N / N.sum(axis=1, keepdims=True)
 
-print(np.allclose(P.sum(1), 1))
+maxlen = 400
+
+
+V = len(sorted_chars)
+i = stoi["\n"]
+out = []
+C = np.cumsum(P, axis=1)
+rng = np.random.default_rng(0)
+for _ in range(maxlen):
+    p = rng.random()
+    idx = np.searchsorted(C[i], p, side="right")
+    idx = min(V - 1, idx)
+    out.append(itos[idx])
+# rng = np.random.default_rng(0)
+# for _ in range(400):
+#     i = rng.choice(V, p=P[i])
+#     out.append(itos[i])
+
+s = "".join(out)
+print("Utter Gibberish:\n")
+print(s)

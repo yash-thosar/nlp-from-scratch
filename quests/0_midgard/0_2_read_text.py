@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "0_02_tiny_shakespeare.txt"
 
 with open(DATA, encoding="utf-8") as f:
