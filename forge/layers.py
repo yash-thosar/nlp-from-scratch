@@ -58,3 +58,25 @@ class Sigmoid:
 
     def params(self):
         return []
+
+
+class Sequential:
+    """
+    Takes in objects of layers during initialisation
+    """
+
+    def __init__(self, layers):
+        self.layers = layers
+
+    def forward(self, x):
+        for l in self.layers:
+            x = l.forward(x)
+        return x
+
+    def backward(self, dout):
+        for l in reversed(self.layers):
+            dout = l.backward(dout)
+        return dout
+
+    def params(self):
+        return [a for l in self.layers for a in l.params()]

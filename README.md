@@ -6,7 +6,12 @@ PyTorch. Quests follow my "Nine Realms of NLP" plan, one realm at a time.
 ## Layout
 
 ```
-forge/    my library (text.py so far: load_text, build_vocab, encode, decode)
+forge/    my library
+            text.py       load_text, build_vocab, encode, decode
+            layers.py     Linear, ReLU, Tanh, Sigmoid, Sequential
+            losses.py     softmax_ce
+            optim.py      SGD, Momentum, Adam
+            gradcheck.py  numerical_grad, rel_error
 quests/   one script per quest
 assets/   plots used in this README
 data/     datasets (gitignored)
@@ -53,3 +58,65 @@ the lowest val perplexity on this grid.
   On a square matrix, forgetting it does not error; it silently divides by the wrong sums.
 - Perplexity is `exp(mean NLL)`: average over the number of predictions, not the vocab size.
 - Tune hyperparameters (k) on val, never on train or test.
+
+---
+
+## Alfheim: the forge (my own mini-PyTorch)
+
+Layers that know their own derivatives, a gradient checker to prove them right, a loss, and
+optimizers. Everything later realms build on.
+
+**What I built**
+
+| Module | Contents | Check |
+|---|---|---|
+| `forge/gradcheck.py` | `numerical_grad` (central differences, $h = 10^{-5}$), `rel_error` | `rel_error(a, a) = 0` |
+| `forge/layers.py` | `Linear`, `ReLU`, `Tanh`, `Sigmoid` | gradcheck: Linear W 3.0e-10, b 4.1e-10, x 4.5e-10; activations ~1e-10 |
+| `forge/layers.py` | `Sequential`: forward in order, backward in reverse, flat `params()` | trains the spiral below |
+| `forge/losses.py` | `softmax_ce`: stable (row-max shift), fully vectorized | gradcheck 3.7e-10; loss = $\log V$ for uniform logits |
+| `forge/optim.py` | `SGD`, `Momentum`, `Adam` (bias-corrected), all in-place | all reach x = 3.000 on $(x-3)^2$ from x = 0 (2000 steps, lr 1e-2) |
+
+The layer contract: `forward(x)` caches what backward needs, `backward(dy)` returns `dx` and
+writes `dW`, `db` **in place**, `params()` returns `[(W, dW), (b, db)]`. The optimizer receives
+those pairs once and keeps reading the same gradient arrays every step.
+
+**Softmax + cross-entropy gradient**
+
+$$
+\frac{\partial L}{\partial z} = \frac{1}{B}\big(\text{softmax}(z) - \text{onehot}(y)\big)
+$$
+
+Prediction minus target: the correct logit is pushed up by the probability it is missing, and
+every wrong logit is pushed down by the probability it wrongly took.
+
+**Spiral (1.7)**
+
+3-arm spiral, 300 points. Linear(2→100) → ReLU → Linear(100→3), full batch, Adam (lr 1e-2),
+2000 steps. Initial loss 1.107 (≈ $\log 3$), initial accuracy 32% (≈ chance), final train
+accuracy **99.3%**.
+
+| Data | Decision regions |
+|---|---|
+| ![Spiral data](assets/spiral_data.png) | ![Spiral decision regions](assets/spiral_boundary.png) |
+
+The hidden ReLU layer lets the boundaries curl with the arms; a single linear layer could only
+draw straight lines. The remaining errors sit at the centre, where all three arms start.
+
+**Lessons**
+
+- Backward = upstream gradient × local derivative, elementwise. The local derivative comes
+  from values cached in forward.
+- Gradcheck can pass on a wrong forward; also sanity-check forward values (`sigmoid(0) = 0.5`,
+  loss = $\log V$ for uniform logits).
+- A numerical gradient never matches exactly: ~1e-10 relative error is a pass, not "almost".
+- Stateful layers: run the analytic backward before `numerical_grad`, which overwrites the
+  cache. A pure function like `softmax_ce` has no cache, so order doesn't matter.
+- In place vs rebind: `p -= lr * g` and `m[...] = ...` change the stored array;
+  `p = p - lr * g` only moves the name. Optimizer state and gradients must be updated in place.
+- Never exponentiate raw logits: shift each row by its max, and compute log-softmax directly.
+- Fancy indexing: put both index arrays in one bracket, `a[rows, y]`. Chained `a[rows][y] -= 1`
+  writes into a temporary copy and silently does nothing.
+- Classes are objects: `ReLU` is the class, `ReLU()` is a layer.
+- Nested comprehensions read left to right, outer loop first:
+  `[a for l in layers for a in l.params()]`.
+- Floats never land exactly on a target: loop a fixed number of steps, don't `while x != 3`.
