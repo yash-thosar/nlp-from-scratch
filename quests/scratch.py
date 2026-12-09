@@ -1,3 +1,4 @@
-a, b = {"x": 1, "y": 2}
-
-print(a)
+a = [1, 2, 3]
+b = 2
+for x in zip(, b):
+    print(x)

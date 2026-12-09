@@ -29,7 +29,26 @@ For the Forge Trial, I trained both versions on scikit-learn’s handwritten dig
 
 ## Vanaheim · In progress
 
-I built the WikiText-2 pipeline and counted unigrams, bigrams, and trigrams. The unsmoothed trigram model assigned zero probability to **about 60% of validation positions**, giving it infinite perplexity. Add-k smoothing brought that down to **2,732.52** at `k = 0.001`. I’m now working on interpolation, where the model combines evidence from all three n-gram orders.
+I built the WikiText-2 pipeline and counted unigrams, bigrams, and trigrams. The unsmoothed trigram model assigned zero probability to **about 60% of validation positions**, so its perplexity was infinite. Ordinary sentences fail too: the training text contains “it is” 1,219 times but never “it is closely”, so “it is closely related to the american lobster” gets probability zero.
+
+Add-k smoothing makes every probability positive, but with a 30,001-word vocabulary it hands most of the mass to words that never appeared. Linear interpolation works better: it mixes the trigram, bigram, and unigram estimates, with weights tuned on validation. The bigram got the largest weight, because the trigram has no data at most positions.
+
+| Model | Validation perplexity |
+| --- | ---: |
+| Unsmoothed trigram | ∞ |
+| Add-k trigram (`k = 0.001`) | 2,732.52 |
+| Unigram only | 867.67 |
+| **Interpolated trigram** (λ₃ = 0.2, λ₂ = 0.5, λ₁ = 0.3) | **296.53** |
+
+Even a unigram model, which ignores context entirely, beats the best add-k trigram.
+
+Then I let the interpolated model write 50 words, starting from “patriarchal cathedral”:
+
+```text
+patriarchal cathedral has not the <UNK> weight vehicle had unable to remedy these <UNK> solid the ring . earthquake february over ) the s headquarters two groups and stalking patriarchal cathedral @,@ 200 would ' church from . it yankovic parody of men to give it ' rapidly a powerful , loud
+```
+
+A few words at a time it sounds plausible, but the passage as a whole goes nowhere, because the model never looks further back than two words. Next up: an embedding layer and Bengio’s neural language model.
 
 ## Realms ahead
 
